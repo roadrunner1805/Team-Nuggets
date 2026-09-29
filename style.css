@@ -1,0 +1,98 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f2f1ec;
+  color: #242219;
+}
+
+/* Top bar */
+header {
+  background: #fff;
+  border-bottom: 1px solid #ccc;
+  padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+header a { color: #d9600f; }
+
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+h1 { font-size: 22px; margin-bottom: 4px; }
+h2 { font-size: 16px; margin-top: 0; }
+.sub { color: #777; font-size: 13px; margin-top: 0; }
+
+/* Boxes */
+.panel {
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 20px;
+}
+
+
+/* Buttons */
+button {
+  background: #d9600f;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+button.gray { background: #888; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd; font-size: 14px; }
+th { font-size: 12px; color: #777; text-transform: uppercase; }
+
+/* Kanban board */
+.board { display: flex; gap: 10px; overflow-x: auto; }
+.col {
+  flex: 1;
+  min-width: 180px;
+  background: #f8f7f3;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 8px;
+}
+.col h3 { font-size: 14px; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 3px solid #999; }
+.col.wip h3 { border-color: #e3b23e; }
+.col.done h3 { border-color: #4fbb7c; }
+.col.suspended h3 { border-color: #e2645f; }
+
+.card {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.card small { color: #777; display: block; }
+summary { cursor: pointer; }
+
+/* Forms */
+label { display: block; font-size: 13px; margin-top: 8px; }
+input, select, textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px;
+  margin-top: 3px;
+  border: 1px solid #aaa;
+  border-radius: 5px;
+}
+td select { width: auto; }
+
+/* Login */
+.login {
+  max-width: 320px;
+  margin: 80px auto;
+}
+.login button { width: 100%; margin-top: 15px; }
