@@ -3,6 +3,10 @@ body {
   font-family: Arial, sans-serif;
   background: #f2f1ec;
   color: #242219;
+  /* Column layout so the footer sits at the bottom of the screen */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Top bar */
@@ -17,6 +21,8 @@ header {
 header a { color: #d9600f; }
 
 main {
+  width: 100%;
+  box-sizing: border-box;
   max-width: 1100px;
   margin: 0 auto;
   padding: 20px;
@@ -77,6 +83,7 @@ th { font-size: 12px; color: #777; text-transform: uppercase; }
 }
 .card small { color: #777; display: block; }
 summary { cursor: pointer; }
+.card.pending { outline: 2px dashed #e3b23e; } /* waiting for manager approval */
 
 /* Forms */
 label { display: block; font-size: 13px; margin-top: 8px; }
@@ -92,7 +99,18 @@ td select { width: auto; }
 
 /* Login */
 .login {
-  max-width: 320px;
+  width: 100%;
+  box-sizing: border-box;
+  max-width: 350px;
   margin: 80px auto;
 }
 .login button { width: 100%; margin-top: 15px; }
+
+/* Footer */
+footer {
+  margin-top: auto;
+  text-align: center;
+  color: #777;
+  font-size: 13px;
+  padding: 20px;
+}

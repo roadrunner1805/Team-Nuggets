@@ -3,4 +3,7 @@ This is the repository for INFS 4050. We are developing a project management app
 
 
 # Notes / Log:
-Sep 29, Pushed Prototype 1 to GitHub, html and css with hard coded information. P2 plans on changing to .php and possibly incorporating backend. And work on making some of the code dynamic.
+- Sep 29, Pushed Prototype 1 to GitHub, html and css with hard coded information. P2 plans on changing to .php and possibly incorporating backend. And work on making some of the code dynamic.
+
+
+Converted the HTML into their approipate php. 
