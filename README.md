@@ -10,4 +10,4 @@ Converted the HTML into their approipate php. Made cards have a toggle for statu
 
 - Oct 2, 2026
 Added a planned v actual hrs. And a role name next to their name.
-
+Added a Project completion rate on the Director page.

@@ -10,8 +10,7 @@ include 'header.php';
   <h1>Team Overview</h1>
 
   <p>
-    <button>+ New project</button>
-    <button class="gray">+ New task</button>
+    <button>+ New task</button>
   </p>
 
   <div class="panel">

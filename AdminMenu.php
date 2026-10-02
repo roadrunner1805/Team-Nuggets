@@ -7,7 +7,7 @@ include 'header.php';
 ?>
 
 <main>
-  <h1>Users &amp; Roles</h1>
+  <h1>Users and Roles</h1>
 
   <div class="panel">
     <h2>All accounts</h2>
@@ -50,7 +50,7 @@ include 'header.php';
   </div>
 
   <div class="panel">
-    <h2>Archive &amp; recovery</h2>
+    <h2>Archive and recovery</h2>
     <table>
       <tr><th>Item</th><th>Type</th><th>Archived by</th><th></th></tr>
       <tr><td>Task 4</td><td>Task</td><td>First3 Last3 <span class="role">(Lvl 1 Manager)</span></td><td><button class="gray">Restore</button></td></tr>

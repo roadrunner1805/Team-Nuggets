@@ -87,6 +87,8 @@ summary { cursor: pointer; }
 .hours input { width: 50px; }
 .hours select { width: auto; }
 .card.pending { outline: 2px dashed #e3b23e; }
+.rate { font-size: 32px; font-weight: bold; color: #d9600f; margin: 0; }
+.rate .sub { font-size: 13px; font-weight: normal; }
 
 /* Forms */
 label { display: block; font-size: 13px; margin-top: 8px; }

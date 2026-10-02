@@ -14,10 +14,10 @@ include 'header.php';
 
   <form action="handler.php" method="post">
     <label>Email</label>
-    <input type="email" name="un" placeholder="email" value="johndoe@email.com">
+    <input type="email" name="un" value="">
 
     <label>Password</label>
-    <input type="password" name="pw" value="hashed_pw_1">
+    <input type="password" name="pw" value="">
 
     <button type="submit">Log in</button>
   </form>

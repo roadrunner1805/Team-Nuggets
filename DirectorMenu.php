@@ -10,7 +10,12 @@ include 'header.php';
   <h1>All Projects</h1>
 
   <div class="panel">
-    <h2>Projects <button style="float:right">+ Define project</button></h2>
+    <h2>Project completion rate</h2>
+    <p class="rate">50% <span class="sub">1 of 2 on time and in scope</span></p>
+  </div>
+
+  <div class="panel">
+    <h2>Projects <button style="float:right">+ New project</button></h2>
     <table>
       <tr><th>Project</th><th>Manager</th><th>Unscheduled</th><th>Behind</th><th>Completed</th><th>Status</th></tr>
       <tr><td>Project 1</td><td>First3 Last3 <span class="role">(Lvl 1 Manager)</span></td><td>1</td><td>0</td><td>1</td><td>WIP</td></tr>
