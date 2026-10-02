@@ -15,6 +15,7 @@ $showNav = $showNav ?? true;
 <?php if ($showNav): ?>
 <header>
   <b>PM Board</b>
-  <span><?= htmlspecialchars($_SESSION['fullname'] ?? '') ?> &nbsp; <a href="logout.php">Log out</a></span>
+  <span><?= htmlspecialchars($_SESSION['fullname'] ?? '') ?>
+    <span class="role">(<?= htmlspecialchars($_SESSION['role'] ?? '') ?>)</span> &nbsp; <a href="logout.php">Log out</a></span>
 </header>
 <?php endif; ?>

@@ -37,8 +37,8 @@ include 'header.php';
 
       <label>Reports to</label>
       <select>
-        <option>First3 Last3</option>
-        <option>First5 Last5</option>
+        <option>First3 Last3 (Lvl 1 Manager)</option>
+        <option>First5 Last5 (Director)</option>
       </select>
 
       <label>Temporary password</label>
@@ -53,7 +53,7 @@ include 'header.php';
     <h2>Archive &amp; recovery</h2>
     <table>
       <tr><th>Item</th><th>Type</th><th>Archived by</th><th></th></tr>
-      <tr><td>Task 4</td><td>Task</td><td>First3 Last3</td><td><button class="gray">Restore</button></td></tr>
+      <tr><td>Task 4</td><td>Task</td><td>First3 Last3 <span class="role">(Lvl 1 Manager)</span></td><td><button class="gray">Restore</button></td></tr>
     </table>
   </div>
 </main>

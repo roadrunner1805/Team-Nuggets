@@ -17,6 +17,8 @@ include 'header.php';
         <h3>Not Started</h3>
         <details class="card">
           <summary>Task 1</summary>
+          <small>Planned 4:00</small>
+          <div class="hours">Actual <input type="number" min="0" value="0"> : <select><option selected>00</option><option>15</option><option>30</option><option>45</option></select></div>
           <label>Status note</label>
           <textarea></textarea>
           <label>Request status change</label>
@@ -32,6 +34,8 @@ include 'header.php';
         <h3>WIP</h3>
         <details class="card">
           <summary>Task 2</summary>
+          <small>Planned 6:00</small>
+          <div class="hours">Actual <input type="number" min="0" value="3"> : <select><option>00</option><option>15</option><option selected>30</option><option>45</option></select></div>
           <label>Status note</label>
           <textarea></textarea>
           <label>Request status change</label>

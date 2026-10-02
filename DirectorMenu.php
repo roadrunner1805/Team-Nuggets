@@ -13,8 +13,8 @@ include 'header.php';
     <h2>Projects <button style="float:right">+ Define project</button></h2>
     <table>
       <tr><th>Project</th><th>Manager</th><th>Unscheduled</th><th>Behind</th><th>Completed</th><th>Status</th></tr>
-      <tr><td>Project 1</td><td>First3 Last3</td><td>1</td><td>0</td><td>1</td><td>WIP</td></tr>
-      <tr><td>Project 2</td><td>First4 Last4</td><td>0</td><td>1</td><td>0</td><td>Not started</td></tr>
+      <tr><td>Project 1</td><td>First3 Last3 <span class="role">(Lvl 1 Manager)</span></td><td>1</td><td>0</td><td>1</td><td>WIP</td></tr>
+      <tr><td>Project 2</td><td>First4 Last4 <span class="role">(Lvl 1 Manager)</span></td><td>0</td><td>1</td><td>0</td><td>Not started</td></tr>
     </table>
   </div>
 

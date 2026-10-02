@@ -5,5 +5,9 @@ This is the repository for INFS 4050. We are developing a project management app
 # Notes / Log:
 - Sep 29, Pushed Prototype 1 to GitHub, html and css with hard coded information. P2 plans on changing to .php and possibly incorporating backend. And work on making some of the code dynamic.
 
+- Oct 1, 2026
+Converted the HTML into their approipate php. Made cards have a toggle for status and it will go to their appropiate column. Added their name to the nav.
 
-Converted the HTML into their approipate php. 
+- Oct 2, 2026
+Added a planned v actual hrs. And a role name next to their name.
+

@@ -16,11 +16,11 @@ if (!$mysqli) {
 }
 
 // Project_Core schema: User table with Email, PasswordHash, RoleID and UserStatus.
-if ($stmt = $mysqli->prepare("SELECT PasswordHash, RoleID, FName, LName FROM `User` WHERE Email = ? AND UserStatus = 'Active'")) {
+if ($stmt = $mysqli->prepare("SELECT u.PasswordHash, u.RoleID, u.FName, u.LName, r.RName FROM `User` u JOIN Role r ON r.RoleID = u.RoleID WHERE u.Email = ? AND u.UserStatus = 'Active'")) {
 
     $stmt->bind_param('s', $name);
     $stmt->execute();
-    $stmt->bind_result($stored_password, $roleId, $fname, $lname);
+    $stmt->bind_result($stored_password, $roleId, $fname, $lname, $roleName);
     if ($stmt->fetch()) {
         if (password_verify($pswd, $stored_password) || hash_equals($stored_password, $pswd)) {
             switch($roleId) {
@@ -57,6 +57,7 @@ if ($stmt = $mysqli->prepare("SELECT PasswordHash, RoleID, FName, LName FROM `Us
             $_SESSION['authorized'] = true;
             $_SESSION['name'] = $name;
             $_SESSION['fullname'] = $fname . ' ' . $lname;
+            $_SESSION['role'] = $roleName;
             $stmt->close();
             $mysqli->close();
             exit;

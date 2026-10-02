@@ -3,7 +3,6 @@ body {
   font-family: Arial, sans-serif;
   background: #f2f1ec;
   color: #242219;
-  /* Column layout so the footer sits at the bottom of the screen */
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -83,7 +82,11 @@ th { font-size: 12px; color: #777; text-transform: uppercase; }
 }
 .card small { color: #777; display: block; }
 summary { cursor: pointer; }
-.card.pending { outline: 2px dashed #e3b23e; } /* waiting for manager approval */
+.role { color: #777; font-size: 12px; }
+.hours { font-size: 12px; margin-top: 6px; }
+.hours input { width: 50px; }
+.hours select { width: auto; }
+.card.pending { outline: 2px dashed #e3b23e; }
 
 /* Forms */
 label { display: block; font-size: 13px; margin-top: 8px; }
