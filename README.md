@@ -11,3 +11,7 @@ Converted the HTML into their approipate php. Made cards have a toggle for statu
 - Oct 2, 2026
 Added a planned v actual hrs. And a role name next to their name.
 Added a Project completion rate on the Director page.
+
+- Oct 3, 2026
+Added deadlines: managers set task deadlines, directors set project deadlines. On-time rate and delays/bottlenecks panel on Manager and Director pages.
+Added Dark Mode Toggle in navbar

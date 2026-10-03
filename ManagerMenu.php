@@ -9,16 +9,71 @@ include 'header.php';
 <main>
   <h1>Team Overview</h1>
 
-  <p>
-    <button>+ New task</button>
-  </p>
+  <details class="panel">
+    <summary class="btn">+ New task</summary>
+    <h2>New task</h2>
+    <form>
+      <label>Task name <span class="req">*</span></label>
+      <input type="text" id="ntName" required>
+
+      <label>Description <span class="req">*</span></label>
+      <textarea id="ntDesc" required></textarea>
+
+      <div class="row">
+        <div>
+          <label>Project</label>
+          <select id="ntProject"><option>Project 1</option></select>
+        </div>
+        <div>
+          <label>Assign to <span class="req">*</span></label>
+          <select id="ntUser" required>
+            <option value="">Select a user</option>
+            <option>Joshua Branch</option>
+            <option>Ethan Nordman</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Planned hours <span class="req">*</span></label>
+          <div class="hours">
+            <input type="number" id="ntHrs" min="0" value="0" required> :
+            <select id="ntMins"><option>00</option><option>15</option><option>30</option><option>45</option></select>
+          </div>
+        </div>
+        <div>
+          <label>Deadline</label>
+          <input type="date" id="ntDue">
+        </div>
+      </div>
+
+      <br>
+      <button type="submit">Create task</button>
+      <button type="reset" class="gray">Clear</button>
+    </form>
+  </details>
+
+  <div class="panel">
+    <h2>Tasks on time</h2>
+    <p class="rate">67% <span class="sub">2 of 3 tasks on time or on track</span></p>
+  </div>
+
+  <div class="panel">
+    <h2>Delays and bottlenecks</h2>
+    <table>
+      <tr><th>Task</th><th>Assigned to</th><th>Deadline</th><th>Status</th><th>Issue</th></tr>
+      <tr><td>Task 1</td><td>Joshua Branch <span class="role">(User)</span></td><td>Oct 1</td><td>Not Started</td><td class="late">1 day overdue</td></tr>
+      <tr><td>Task 2</td><td>Joshua Branch <span class="role">(User)</span></td><td>Oct 4</td><td>WIP</td><td class="soon">Due in 2 days, waiting on approval</td></tr>
+    </table>
+  </div>
 
   <div class="panel">
     <h2>Approval queue</h2>
     <table>
       <tr><th>Task</th><th>Requested by</th><th>Current status</th><th>Requested status</th><th></th></tr>
       <tr>
-        <td>Task 2</td><td>First1 Last1 <span class="role">(User)</span></td><td>WIP</td><td>Completed</td>
+        <td>Task 2</td><td>Joshua Branch <span class="role">(User)</span></td><td>WIP</td><td>Completed</td>
         <td><button>Approve</button> <button class="gray">Send back</button></td>
       </tr>
     </table>
@@ -28,8 +83,8 @@ include 'header.php';
     <h2>My team</h2>
     <table>
       <tr><th>User</th><th>Open tasks</th></tr>
-      <tr><td>First1 Last1 <span class="role">(User)</span></td><td>2</td></tr>
-      <tr><td>First2 Last2 <span class="role">(User)</span></td><td>1</td></tr>
+      <tr><td>Joshua Branch <span class="role">(User)</span></td><td>2</td></tr>
+      <tr><td>Ethan Nordman <span class="role">(User)</span></td><td>1</td></tr>
     </table>
   </div>
 
@@ -38,25 +93,31 @@ include 'header.php';
     <div class="board">
       <div class="col">
         <h3>Not Started (1)</h3>
-        <div class="card">Task 1<small>First1 Last1 <span class="role">(User)</span></small>
-          <div class="hours">Planned <input type="number" min="0" value="4"> : <select><option selected>00</option><option>15</option><option>30</option><option>45</option></select></div>
-          <small>Actual 0:00</small>
+        <div class="card">
+          <div class="card-title">Task 1</div>
+          <div class="card-desc">Set up the project database and seed it with test data.</div>
+          <div class="card-meta">
+            <span>Joshua Branch</span>
+            <span>4:00 planned, 0:00 actual</span>
+            <span>Due Oct 1 <small class="late">Overdue</small></span>
+          </div>
+          <details>
+            <summary class="btn gray small">Edit</summary>
+            <form class="card-edit">
+              <label>Task name *</label><input value="Task 1" required>
+              <label>Description *</label><textarea required>Set up the project database and seed it with test data.</textarea>
+              <label>Assign to *</label><select required><option selected>Joshua Branch</option><option>Ethan Nordman</option></select>
+              <label>Planned hours *</label>
+              <div class="hours"><input type="number" min="0" value="4" required> : <select><option selected>00</option><option>15</option><option>30</option><option>45</option></select></div>
+              <label>Deadline</label><input type="date" value="2026-10-01">
+              <label>Status</label><select><option selected>Not Started</option><option>WIP</option><option>Completed</option><option>Archive</option><option>Suspended</option></select>
+              <br><br><button type="submit" class="small">Save</button> <button type="button" class="gray small">Delete</button>
+            </form>
+          </details>
         </div>
       </div>
-      <div class="col wip">
-        <h3>WIP (1)</h3>
-        <div class="card">Task 2<small>First1 Last1 <span class="role">(User)</span></small>
-          <div class="hours">Planned <input type="number" min="0" value="6"> : <select><option selected>00</option><option>15</option><option>30</option><option>45</option></select></div>
-          <small>Actual 3:30</small>
-        </div>
-      </div>
-      <div class="col done">
-        <h3>Completed (1)</h3>
-        <div class="card">Task 3<small>First2 Last2 <span class="role">(User)</span></small>
-          <div class="hours">Planned <input type="number" min="0" value="2"> : <select><option>00</option><option>15</option><option selected>30</option><option>45</option></select></div>
-          <small>Actual 2:15</small>
-        </div>
-      </div>
+      <div class="col wip"><h3>WIP (0)</h3></div>
+      <div class="col done"><h3>Completed (0)</h3></div>
       <div class="col"><h3>Archive (0)</h3></div>
       <div class="col suspended"><h3>Suspended (0)</h3></div>
     </div>

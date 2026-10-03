@@ -13,9 +13,9 @@ include 'header.php';
     <h2>All accounts</h2>
     <table>
       <tr><th>Name</th><th>Role</th><th></th></tr>
-      <tr><td>First1 Last1</td><td>User</td><td><button class="gray">Reset password</button></td></tr>
-      <tr><td>First3 Last3</td><td>Lvl 1 Manager</td><td><button class="gray">Reset password</button></td></tr>
-      <tr><td>First5 Last5</td><td>Director</td><td><button class="gray">Reset password</button></td></tr>
+      <tr><td>Joshua Branch</td><td>User</td><td><button class="gray">Reset password</button></td></tr>
+      <tr><td>Kyle Hardee</td><td>Lvl 1 Manager</td><td><button class="gray">Reset password</button></td></tr>
+      <tr><td>Braeden Goodwin</td><td>Director</td><td><button class="gray">Reset password</button></td></tr>
     </table>
   </div>
 
@@ -37,8 +37,8 @@ include 'header.php';
 
       <label>Reports to</label>
       <select>
-        <option>First3 Last3 (Lvl 1 Manager)</option>
-        <option>First5 Last5 (Director)</option>
+        <option>Kyle Hardee (Lvl 1 Manager)</option>
+        <option>Braeden Goodwin (Director)</option>
       </select>
 
       <label>Temporary password</label>
@@ -53,7 +53,7 @@ include 'header.php';
     <h2>Archive and recovery</h2>
     <table>
       <tr><th>Item</th><th>Type</th><th>Archived by</th><th></th></tr>
-      <tr><td>Task 4</td><td>Task</td><td>First3 Last3 <span class="role">(Lvl 1 Manager)</span></td><td><button class="gray">Restore</button></td></tr>
+      <tr><td>Task 4</td><td>Task</td><td>Kyle Hardee <span class="role">(Lvl 1 Manager)</span></td><td><button class="gray">Restore</button></td></tr>
     </table>
   </div>
 </main>

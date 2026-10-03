@@ -29,8 +29,8 @@ include 'header.php';
   <?php
   $testUsers = [
     'Admin'    => ['johndoe@email.com',   'hashed_pw_1'],
-    'Manager'  => ['janesmith@email.com', 'hashed_pw_2'],
     'Director' => ['alicebrown@email.com','hashed_pw_3'],
+    'Manager'  => ['janesmith@email.com', 'hashed_pw_2'],
     'User'     => ['caroldavis@email.com','hashed_pw_5'],
   ];
   foreach ($testUsers as $role => [$email, $pw]): ?>

@@ -1,3 +1,3 @@
 <footer>
-  &copy; 2026 Team Nuggets.
+  Copyright 2026 Team Nuggets.
 </footer>
