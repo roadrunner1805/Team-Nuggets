@@ -69,6 +69,18 @@ include 'header.php';
   </div>
 
   <div class="panel">
+    <h2>Time to resolution</h2>
+    <p class="rate">2.3 days <span class="sub">average across 3 resolved issues</span></p>
+    <table>
+      <tr><th>Issue</th><th>Type</th><th>Task</th><th>Logged</th><th>Resolved</th><th>Time</th></tr>
+      <tr><td>Login page crashes</td><td>Bug</td><td>Task 1</td><td>Sep 28</td><td>Sep 30</td><td>2 days</td></tr>
+      <tr><td>Waiting on DB access</td><td>Blocker</td><td>Task 1</td><td>Sep 29</td><td>Oct 2</td><td>3 days</td></tr>
+      <tr><td>Unclear requirements</td><td>Issue</td><td>Task 2</td><td>Oct 1</td><td>Oct 3</td><td>2 days</td></tr>
+      <tr><td>Approval delayed</td><td>Blocker</td><td>Task 2</td><td>Oct 3</td><td>—</td><td class="soon">Open</td></tr>
+    </table>
+  </div>
+
+  <div class="panel">
     <h2>Approval queue</h2>
     <table>
       <tr><th>Task</th><th>Requested by</th><th>Current status</th><th>Requested status</th><th></th></tr>

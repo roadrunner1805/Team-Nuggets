@@ -15,3 +15,6 @@ Added a Project completion rate on the Director page.
 - Oct 3, 2026
 Added deadlines: managers set task deadlines, directors set project deadlines. On-time rate and delays/bottlenecks panel on Manager and Director pages.
 Added Dark Mode Toggle in navbar
+
+- Oct 6, 2026
+Added a Time to Resolution panel on the Manager page: average time to resolve logged issues, bugs, and blockers.
