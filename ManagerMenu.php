@@ -56,7 +56,7 @@ include 'header.php';
 
   <div class="panel">
     <h2>Tasks on time</h2>
-    <p class="rate">67% <span class="sub">2 of 3 tasks on time or on track</span></p>
+    <p class="rate">66% <span class="sub">2 of 3 tasks on time or on track</span></p>
   </div>
 
   <div class="panel">

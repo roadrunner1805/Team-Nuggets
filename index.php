@@ -21,11 +21,12 @@ include 'header.php';
 
     <button type="submit">Log in</button>
   </form>
+  <a href="forgot.php"><button type="button" class="gray">Forgot password?</button></a>
 </div>
 
 <!-- TEMP: quick test logins. -->
 <div class="panel login">
-  <h2>Quick Test logins</h2>
+  <h2>Quick Test logins <br> (REMOVE BEFORE DEPLOYMENT)</h2>
   <?php
   $testUsers = [
     'Admin'    => ['johndoe@email.com',   'hashed_pw_1'],

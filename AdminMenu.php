@@ -20,6 +20,14 @@ include 'header.php';
   </div>
 
   <div class="panel">
+    <h2>Forgot password resets</h2>
+    <table>
+      <tr><th>First name</th><th>Last name</th><th>Email</th><th>Requested</th><th></th></tr>
+      <tr><td>Carol</td><td>Davis</td><td>caroldavis@email.com</td><td>Oct 6, 2026</td><td><button class="gray">Reset password</button></td></tr>
+    </table>
+  </div>
+
+  <div class="panel">
     <h2>Add a new user</h2>
     <form>
       <label>Full name</label>

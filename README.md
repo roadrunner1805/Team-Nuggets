@@ -18,3 +18,4 @@ Added Dark Mode Toggle in navbar
 
 - Oct 6, 2026
 Added a Time to Resolution panel on the Manager page: average time to resolve logged issues, bugs, and blockers.
+Added a Forgot Password button on the login page (first name, last name, email) and a Forgot Password Resets section on the Admin page.
