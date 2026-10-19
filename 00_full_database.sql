@@ -49,7 +49,7 @@ CREATE TABLE status (
     status_description  VARCHAR(255) NOT NULL,
     CONSTRAINT uq_status_name UNIQUE (status_name),
     CONSTRAINT chk_status_name CHECK (
-        status_name IN ('Not Started', 'WIP', 'Completed', 'Archive', 'Suspended')
+        status_name IN ('Not Started', 'WIP', 'On Hold', 'Completed', 'Archive', 'Suspended')
     )
 ) ENGINE = InnoDB;
 
@@ -278,16 +278,16 @@ CREATE TABLE status_change_request (
     ),
     CONSTRAINT fk_status_request_project FOREIGN KEY (project_id)
         REFERENCES project (project_id)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
+        ON UPDATE RESTRICT ON DELETE RESTRICT,
     CONSTRAINT fk_status_request_task FOREIGN KEY (task_id)
         REFERENCES task (task_id)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
+        ON UPDATE RESTRICT ON DELETE RESTRICT,
     CONSTRAINT fk_status_request_requester FOREIGN KEY (requested_by)
         REFERENCES user_account (user_id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_status_request_reviewer FOREIGN KEY (reviewed_by)
         REFERENCES user_account (user_id)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
+        ON UPDATE RESTRICT ON DELETE RESTRICT,
     CONSTRAINT fk_status_request_status FOREIGN KEY (requested_status_id)
         REFERENCES status (status_id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -369,7 +369,7 @@ CREATE TABLE kpi (
         ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_kpi_approver FOREIGN KEY (approved_by)
         REFERENCES user_account (user_id)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
+        ON UPDATE RESTRICT ON DELETE RESTRICT,
     INDEX idx_kpi_project (project_id),
     INDEX idx_kpi_task (task_id),
     INDEX idx_kpi_assignee_due (assigned_user_id, due_date),
@@ -394,10 +394,10 @@ CREATE TABLE archive_record (
     ),
     CONSTRAINT fk_archive_project FOREIGN KEY (project_id)
         REFERENCES project (project_id)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
+        ON UPDATE RESTRICT ON DELETE RESTRICT,
     CONSTRAINT fk_archive_task FOREIGN KEY (task_id)
         REFERENCES task (task_id)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
+        ON UPDATE RESTRICT ON DELETE RESTRICT,
     CONSTRAINT fk_archive_user FOREIGN KEY (archived_by)
         REFERENCES user_account (user_id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -433,7 +433,8 @@ VALUES
     (2, 'WIP', 'Work is currently in progress.'),
     (3, 'Completed', 'Work has been completed.'),
     (4, 'Archive', 'Item is hidden from active work and retained for recovery.'),
-    (5, 'Suspended', 'Work is temporarily paused.');
+    (5, 'Suspended', 'Work is temporarily paused.'),
+    (6, 'On Hold', 'Work is waiting on something outside the team.');
 
 INSERT INTO country_timezone (country_timezone_id, country_code, timezone)
 VALUES

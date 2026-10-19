@@ -31,16 +31,18 @@ include 'header.php';
               <textarea></textarea>
               <label>Request status change</label>
               <select class="status">
-                <option selected>Not Started</option><option>WIP</option><option>Completed</option>
+                <option selected>Not Started</option><option>WIP</option><option>On Hold</option><option>Completed</option>
                 <option>Archive</option><option>Suspended</option>
               </select>
-              <br><br><button class="small">Submit for approval</button>
+              <p class="sub">Your manager must approve any change before it takes effect.</p>
+              <button class="small">Submit for approval</button>
             </div>
           </details>
         </div>
       </div>
 
       <div class="col wip" id="WIP"><h3>WIP</h3></div>
+      <div class="col hold" id="On Hold"><h3>On Hold</h3></div>
       <div class="col done" id="Completed"><h3>Completed</h3></div>
       <div class="col" id="Archive"><h3>Archive</h3></div>
       <div class="col suspended" id="Suspended"><h3>Suspended</h3></div>

@@ -122,6 +122,23 @@ h3.late { font-size: 14px; margin: 12px 0 0; }
 td input[type=date], .hours input[type=date] { width: auto; }
 .rate .sub { font-size: 13px; font-weight: normal; }
 
+/* Clickable project rows */
+.project-row { cursor: pointer; }
+.project-row:hover td { background: #f8f7f3; }
+.project-detail td { background: #f8f7f3; }
+.project-detail ul { margin: 4px 0; padding-left: 18px; }
+.done-head, .next-head { font-size: 13px; margin: 0; padding-bottom: 4px; border-bottom: 3px solid #4fbb7c; }
+.next-head { border-color: #e3b23e; }
+
+/* Status count tiles */
+.tiles { display: flex; gap: 10px; flex-wrap: wrap; }
+.tile { flex: 1; min-width: 120px; background: #f8f7f3; border: 1px solid #ddd; border-top: 4px solid #999; border-radius: 8px; padding: 12px; font-size: 14px; color: #555; }
+.tile.wip { border-top-color: #e3b23e; }
+.tile.done { border-top-color: #4fbb7c; }
+.tile.hold { border-top-color: #8a7fd1; }
+.tile-num { display: block; font-size: 32px; font-weight: bold; color: #242219; }
+.col.hold h3 { border-color: #8a7fd1; }
+
 /* Forms */
 label { display: block; font-size: 13px; margin-top: 8px; }
 input, select, textarea {
@@ -168,3 +185,7 @@ html.dark .card-desc, html.dark .card-meta span, html.dark footer { color: #aaa;
 
 html.dark .card small.late { color: #e2645f; }
 html.dark .card small.soon { color: #e3b23e; }
+
+html.dark .project-row:hover td, html.dark .project-detail td { background: #232220; }
+html.dark .tile { background: #232220; color: #aaa; border-left-color: #444; border-right-color: #444; border-bottom-color: #444; }
+html.dark .tile-num { color: #e8e6df; }

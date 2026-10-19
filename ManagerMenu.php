@@ -55,8 +55,18 @@ include 'header.php';
   </details>
 
   <div class="panel">
-    <h2>Tasks on time</h2>
-    <p class="rate">66% <span class="sub">2 of 3 tasks on time or on track</span></p>
+    <h2>Task completion rate</h2>
+    <p class="rate">33% <span class="sub">1 of 3 tasks completed</span></p>
+  </div>
+
+  <div class="panel">
+    <h2>Task list</h2>
+    <table>
+      <tr><th>Task</th><th>Project</th><th>Assigned to</th><th>Deadline</th><th>Status</th></tr>
+      <tr><td>Task 1</td><td>Project 1</td><td>Joshua Branch <span class="role">(User)</span></td><td>Oct 1</td><td>Not Started</td></tr>
+      <tr><td>Task 2</td><td>Project 1</td><td>Joshua Branch <span class="role">(User)</span></td><td>Oct 4</td><td>WIP</td></tr>
+      <tr><td>Task 3</td><td>Project 1</td><td>Ethan Nordman <span class="role">(User)</span></td><td>Sep 30</td><td>Completed</td></tr>
+    </table>
   </div>
 
   <div class="panel">
@@ -69,7 +79,7 @@ include 'header.php';
   </div>
 
   <div class="panel">
-    <h2>Time to resolution</h2>
+    <h2>KPI: Time to resolution</h2>
     <p class="rate">2.3 days <span class="sub">average across 3 resolved issues</span></p>
     <table>
       <tr><th>Issue</th><th>Type</th><th>Task</th><th>Logged</th><th>Resolved</th><th>Time</th></tr>
@@ -122,13 +132,13 @@ include 'header.php';
               <label>Planned hours *</label>
               <div class="hours"><input type="number" min="0" value="4" required> : <select><option selected>00</option><option>15</option><option>30</option><option>45</option></select></div>
               <label>Deadline</label><input type="date" value="2026-10-01">
-              <label>Status</label><select><option selected>Not Started</option><option>WIP</option><option>Completed</option><option>Archive</option><option>Suspended</option></select>
               <br><br><button type="submit" class="small">Save</button> <button type="button" class="gray small">Delete</button>
             </form>
           </details>
         </div>
       </div>
       <div class="col wip"><h3>WIP (0)</h3></div>
+      <div class="col hold"><h3>On Hold (0)</h3></div>
       <div class="col done"><h3>Completed (0)</h3></div>
       <div class="col"><h3>Archive (0)</h3></div>
       <div class="col suspended"><h3>Suspended (0)</h3></div>

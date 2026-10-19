@@ -37,17 +37,16 @@ include 'header.php';
       <input type="email">
 
       <label>Role</label>
-      <select>
-        <option>User</option>
-        <option>Level 1 Manager</option>
-        <option>Director</option>
+      <select id="nuRole" onchange="updateReportsTo()">
+        <option value="user">User</option>
+        <option value="manager">Level 1 Manager</option>
+        <option value="director">Director</option>
       </select>
 
-      <label>Reports to</label>
-      <select>
-        <option>Kyle Hardee (Lvl 1 Manager)</option>
-        <option>Braeden Goodwin (Director)</option>
-      </select>
+      <div id="nuReportsWrap">
+        <label>Reports to</label>
+        <select id="nuReports"></select>
+      </div>
 
       <label>Temporary password</label>
       <input type="text">
@@ -65,5 +64,21 @@ include 'header.php';
     </table>
   </div>
 </main>
+
+<script>
+  var reportsTo = {
+    user: ['Kyle Hardee (Lvl 1 Manager)', 'Jaedon Ruiz (Lvl 1 Manager)'],
+    manager: ['Braeden Goodwin (Director)'],
+    director: []
+  };
+  function updateReportsTo() {
+    var options = reportsTo[document.getElementById('nuRole').value];
+    var select = document.getElementById('nuReports');
+    select.innerHTML = '';
+    options.forEach(function (name) { select.add(new Option(name)); });
+    document.getElementById('nuReportsWrap').style.display = options.length ? '' : 'none';
+  }
+  updateReportsTo();
+</script>
 
 <?php include 'footer.php'; ?>
