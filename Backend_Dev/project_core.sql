@@ -1,4 +1,11 @@
-CREATE DATABASE IF NOT EXISTS Project_Core;
+/*
+
+-- Reset by deleting user tester and database 
+DROP USER IF EXISTS 'tester'@'localhost';
+DROP DATABASE IF EXISTS php_mysql_sample_db;
+
+
+CREATE DATABASE Project_Core;
 USE Project_Core;
 
 -- ============================================================
@@ -37,7 +44,12 @@ CONSTRAINT status_pk PRIMARY KEY (StatusID)
 ;
 
 -- ============================================================
--- Department table
+-- Department is created before User because User.DeptID is a
+-- mandatory FK to Department, but Department.UserID (the dept
+-- head) is an optional FK back to User. UserID is left nullable
+-- here with no FK constraint yet -- the constraint is added
+-- after the User table exists, once real head assignments are
+-- made, avoiding a circular NOT NULL dependency.
 -- ============================================================
 
 CREATE TABLE Department
@@ -72,7 +84,7 @@ CONSTRAINT user_dept_fk FOREIGN KEY (DeptID) REFERENCES Department(DeptID)
 )
 ;
 
--- Attach department head foreign key
+-- Now that User exists, attach the department-head FK on Department
 ALTER TABLE Department
 ADD CONSTRAINT dept_head_fk FOREIGN KEY (UserID) REFERENCES User(UserID)
 ;
@@ -98,7 +110,7 @@ CONSTRAINT proj_user_fk FOREIGN KEY (UserID) REFERENCES User(UserID)
 ;
 
 -- ============================================================
--- Tasks depends on Status, Project, and User
+-- Tasks depends on Status, Project, and User (task leader)
 -- ============================================================
 
 CREATE TABLE Tasks
@@ -121,7 +133,7 @@ CONSTRAINT task_user_fk FOREIGN KEY (UserID) REFERENCES User(UserID)
 ;
 
 -- ============================================================
--- AssignedTasks resolves User <-> Tasks relationship
+-- AssignedTasks resolves the User <-> Tasks many-to-many
 -- ============================================================
 
 CREATE TABLE AssignedTasks
@@ -173,6 +185,7 @@ INSERT INTO User (UserID, FName, LName, Email, PasswordHash, UserStatus, Locatio
 (4, 'Bob', 'Johnson', 'bobjohnson@email.com', 'hashed_pw_4', 'Active', 4, 2, 4),
 (5, 'Carol', 'Davis', 'caroldavis@email.com', 'hashed_pw_5', 'Active', 5, 4, 5);
 
+-- Assign department heads now that User rows exist
 UPDATE Department SET UserID = 1 WHERE DeptID = 1;
 UPDATE Department SET UserID = 2 WHERE DeptID = 2;
 UPDATE Department SET UserID = 3 WHERE DeptID = 3;
@@ -200,10 +213,9 @@ INSERT INTO AssignedTasks (UserID, TaskID) VALUES
 (4, 4),
 (5, 5);
 
--- ============================================================
--- Create the application user 'tester' expected by connection.inc
--- ============================================================
-
+-- Create the database user the app expects and grant access to the database.
+-- This matches the credentials used in connection.inc:
+-- mysqli_connect('127.0.0.1', 'tester', 'tester123', 'Project_Core')
 CREATE USER IF NOT EXISTS 'tester'@'localhost' IDENTIFIED BY 'tester123';
 CREATE USER IF NOT EXISTS 'tester'@'127.0.0.1' IDENTIFIED BY 'tester123';
 GRANT ALL PRIVILEGES ON Project_Core.* TO 'tester'@'127.0.0.1';
