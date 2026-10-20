@@ -22,7 +22,6 @@ include 'header.php';
     <button type="submit">Log in</button>
   </form>
   <a href="forgot.php"><button type="button" class="gray">Forgot password?</button></a>
-  <p><a href="create_user.php">Create an account</a></p>
 </div>
 
 <!-- TEMP: quick test logins. -->

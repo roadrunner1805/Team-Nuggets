@@ -131,7 +131,7 @@ td input[type=date], .hours input[type=date] { width: auto; }
 .next-head { border-color: #e3b23e; }
 
 /* Status count tiles */
-.tiles { display: flex; gap: 10px; flex-wrap: wrap; }
+.tiles { display: flex; gap: 10px; }
 .tile { flex: 1; min-width: 120px; background: #f8f7f3; border: 1px solid #ddd; border-top: 4px solid #999; border-radius: 8px; padding: 12px; font-size: 14px; color: #555; }
 .tile.wip { border-top-color: #e3b23e; }
 .tile.done { border-top-color: #4fbb7c; }
@@ -189,3 +189,44 @@ html.dark .card small.soon { color: #e3b23e; }
 html.dark .project-row:hover td, html.dark .project-detail td { background: #232220; }
 html.dark .tile { background: #232220; color: #aaa; border-left-color: #444; border-right-color: #444; border-bottom-color: #444; }
 html.dark .tile-num { color: #e8e6df; }
+
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.panel-head h2 { margin: 0; white-space: nowrap; }
+.panel-head input { width: auto; min-width: 0; margin-top: 0; flex: 0 1 260px; }
+.scroll-table { overflow-y: auto; margin-top: 10px; }
+/* Fixed column widths so Username and Email line up across every list */
+.scroll-table table { table-layout: fixed; }
+.scroll-table th:first-child { width: 20%; }
+.scroll-table th.col-date { width: 20%; }
+.scroll-table th:last-child { width: 130px; }
+.scroll-table td { overflow-wrap: anywhere; }
+.scroll-table td:last-child { text-align: right; padding-right: 0; }
+.scroll-table thead th { position: sticky; top: 0; background: #fff; }
+html.dark .scroll-table thead th { background: #2a2925; }
+.new-project { border-top: 1px solid #ddd; margin: 12px 0; padding-top: 4px; }
+.new-project h3 { font-size: 14px; margin: 8px 0 0; }
+html.dark .new-project { border-color: #444; }
+.panel-tools { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.panel-tools input { width: 240px; min-width: 0; margin-top: 0; flex: 0 1 auto; }
+.panel-tools button { white-space: nowrap; }
+.pager { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 10px; }
+.pager .sub { margin: 0; }
+.pager button { margin-top: 0; }
+button:disabled { opacity: 0.4; cursor: default; }
+
+/* Drag and drop on the user board */
+.board .card[draggable=true] { cursor: grab; }
+.board .card.dragging { opacity: 0.5; }
+.col.drag-over { background: #f1ece0; border-style: dashed; border-color: #d9600f; }
+html.dark .col.drag-over { background: #2e2b25; }
+.card small.pending-note { color: #c48a12; font-weight: bold; margin-top: 4px; }
+.card small.pending-note[hidden] { display: none; }
+.hours.needs-hours input { border-color: #e2645f; outline: 1px solid #e2645f; }
+.card .hours-error { font-size: 12px; margin: 6px 0 0; }
+.hours-req { font-size: 11px; }
+
+.temp-pw { font-size: 11px; color: #2e8b57; font-weight: bold; }
+html.dark .temp-pw { color: #4fbb7c; }
+.temp-pw code { font-size: 13px; color: inherit; user-select: all; }
+.confirm-reset { font-size: 13px; font-weight: bold; }
+.scroll-table td:last-child button.small { margin-top: 0; }
