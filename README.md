@@ -43,3 +43,4 @@ Feedback from the team meeting:
     - Projects has a search box (project or manager) and shows 5 per page with Prev / Next.
   - User: Task cards can be dragged to another column. The card gets a dashed outline until the request is submitted. Moving to Completed requires actual hours. After "Submit for approval" the card shows "Waiting for approval".
   - Pages now always load the latest style.css (no old cached copy).
+  - Moved each page's JavaScript into its own file in js/ (admin.js, director.js, user.js) so the PHP pages are easier to read.
