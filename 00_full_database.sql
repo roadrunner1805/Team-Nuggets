@@ -1,30 +1,33 @@
 -- Oracle-style Project Management Capstone
 -- MySQL 8.0.16+ (CHECK constraints are enforced beginning with 8.0.16)
--- Reset by deleting user tester and database 
+-- Reset the application user before granting access to the seeded database.
 DROP USER IF EXISTS 'tester'@'localhost';
-DROP DATABASE IF EXISTS Project_Core;
 
 CREATE USER IF NOT EXISTS 'tester'@'localhost' IDENTIFIED BY 'tester123';
 CREATE USER IF NOT EXISTS 'tester'@'127.0.0.1' IDENTIFIED BY 'tester123';
 ALTER USER 'tester'@'localhost' IDENTIFIED BY 'tester123';
 ALTER USER 'tester'@'127.0.0.1' IDENTIFIED BY 'tester123';
+-- Oracle-style Project Management Capstone
+-- MySQL 8.0.16+ (CHECK constraints are enforced beginning with 8.0.16)
 
-CREATE DATABASE IF NOT EXISTS Project_Core
+CREATE DATABASE IF NOT EXISTS capstone_pm
   CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
 
-USE Project_Core;
+USE capstone_pm;
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS archive_record;
 DROP TABLE IF EXISTS kpi;
 DROP TABLE IF EXISTS notification;
 DROP TABLE IF EXISTS status_change_request;
+DROP TABLE IF EXISTS issue;
 DROP TABLE IF EXISTS task_assignment;
 DROP TABLE IF EXISTS project_assignment;
 DROP TABLE IF EXISTS task;
 DROP TABLE IF EXISTS project;
 DROP TABLE IF EXISTS user_account;
+DROP TABLE IF EXISTS country_timezone;
 DROP TABLE IF EXISTS status;
 DROP TABLE IF EXISTS role;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -46,33 +49,42 @@ CREATE TABLE status (
     status_description  VARCHAR(255) NOT NULL,
     CONSTRAINT uq_status_name UNIQUE (status_name),
     CONSTRAINT chk_status_name CHECK (
-        status_name IN ('Not Started', 'WIP', 'Completed', 'Archive', 'Suspended')
+        status_name IN ('Not Started', 'WIP', 'On Hold', 'Completed', 'Archive', 'Suspended')
     )
 ) ENGINE = InnoDB;
 
+CREATE TABLE country_timezone (
+    country_timezone_id  SMALLINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    country_code         CHAR(2) NOT NULL,
+    timezone             VARCHAR(64) NOT NULL,
+    CONSTRAINT uq_country_timezone UNIQUE (country_code, timezone),
+    CONSTRAINT chk_country_timezone_code CHECK (country_code REGEXP '^[A-Z]{2}$')
+) ENGINE = InnoDB;
+
 CREATE TABLE user_account (
-    user_id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    role_id          SMALLINT UNSIGNED NOT NULL,
-    manager_id       INT UNSIGNED NULL,
-    created_by       INT UNSIGNED NULL,
-    first_name       VARCHAR(60) NOT NULL,
-    last_name        VARCHAR(60) NOT NULL,
-    email            VARCHAR(254) NOT NULL,
-    username         VARCHAR(50) NOT NULL,
-    password_hash    VARCHAR(255) NOT NULL,
-    country_code     CHAR(2) NOT NULL,
-    timezone         VARCHAR(64) NOT NULL DEFAULT 'UTC',
-    account_status   VARCHAR(20) NOT NULL DEFAULT 'Active',
-    created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    user_id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    role_id              SMALLINT UNSIGNED NOT NULL,
+    manager_id           INT UNSIGNED NULL,
+    created_by           INT UNSIGNED NULL,
+    country_timezone_id  SMALLINT UNSIGNED NOT NULL,
+    first_name           VARCHAR(60) NOT NULL,
+    last_name            VARCHAR(60) NOT NULL,
+    email                VARCHAR(254) NOT NULL,
+    username             VARCHAR(50) NOT NULL,
+    password_hash        VARCHAR(255) NOT NULL,
+    account_status       VARCHAR(20) NOT NULL DEFAULT 'Active',
+    created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT uq_user_email UNIQUE (email),
     CONSTRAINT uq_user_username UNIQUE (username),
-    CONSTRAINT chk_user_country_code CHECK (country_code REGEXP '^[A-Z]{2}$'),
     CONSTRAINT chk_user_account_status CHECK (
         account_status IN ('Active', 'Inactive', 'Locked')
     ),
     CONSTRAINT fk_user_role FOREIGN KEY (role_id)
         REFERENCES role (role_id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_user_country_timezone FOREIGN KEY (country_timezone_id)
+        REFERENCES country_timezone (country_timezone_id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_user_manager FOREIGN KEY (manager_id)
         REFERENCES user_account (user_id)
@@ -81,6 +93,7 @@ CREATE TABLE user_account (
         REFERENCES user_account (user_id)
         ON UPDATE CASCADE ON DELETE SET NULL,
     INDEX idx_user_role (role_id),
+    INDEX idx_user_country_timezone (country_timezone_id),
     INDEX idx_user_manager (manager_id),
     INDEX idx_user_account_status (account_status)
 ) ENGINE = InnoDB;
@@ -194,6 +207,52 @@ CREATE TABLE task_assignment (
     INDEX idx_task_assignment_assigner (assigned_by)
 ) ENGINE = InnoDB;
 
+CREATE TABLE issue (
+    issue_id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    project_id         INT UNSIGNED NOT NULL,
+    task_id            INT UNSIGNED NULL,
+    reported_by        INT UNSIGNED NOT NULL,
+    assigned_to        INT UNSIGNED NULL,
+    issue_type         VARCHAR(20) NOT NULL,
+    issue_name         VARCHAR(150) NOT NULL,
+    issue_description  TEXT NULL,
+    priority           VARCHAR(20) NOT NULL DEFAULT 'Medium',
+    issue_status       VARCHAR(20) NOT NULL DEFAULT 'Open',
+    start_time         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    completion_time    DATETIME NULL,
+    CONSTRAINT chk_issue_type CHECK (
+        issue_type IN ('Bug', 'Issue', 'Blocker')
+    ),
+    CONSTRAINT chk_issue_priority CHECK (
+        priority IN ('Low', 'Medium', 'High', 'Critical')
+    ),
+    CONSTRAINT chk_issue_status CHECK (
+        issue_status IN ('Open', 'In Progress', 'Resolved')
+    ),
+    CONSTRAINT chk_issue_completion CHECK (
+        (issue_status IN ('Open', 'In Progress') AND completion_time IS NULL)
+        OR (issue_status = 'Resolved' AND completion_time IS NOT NULL
+            AND completion_time >= start_time)
+    ),
+    CONSTRAINT fk_issue_project FOREIGN KEY (project_id)
+        REFERENCES project (project_id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_issue_task FOREIGN KEY (task_id)
+        REFERENCES task (task_id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_issue_reporter FOREIGN KEY (reported_by)
+        REFERENCES user_account (user_id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_issue_assignee FOREIGN KEY (assigned_to)
+        REFERENCES user_account (user_id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    INDEX idx_issue_project_status (project_id, issue_status),
+    INDEX idx_issue_task (task_id),
+    INDEX idx_issue_reporter (reported_by),
+    INDEX idx_issue_assignee (assigned_to),
+    INDEX idx_issue_completion_time (completion_time)
+) ENGINE = InnoDB;
+
 CREATE TABLE status_change_request (
     request_id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     project_id           INT UNSIGNED NULL,
@@ -219,16 +278,16 @@ CREATE TABLE status_change_request (
     ),
     CONSTRAINT fk_status_request_project FOREIGN KEY (project_id)
         REFERENCES project (project_id)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
+        ON UPDATE RESTRICT ON DELETE RESTRICT,
     CONSTRAINT fk_status_request_task FOREIGN KEY (task_id)
         REFERENCES task (task_id)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
+        ON UPDATE RESTRICT ON DELETE RESTRICT,
     CONSTRAINT fk_status_request_requester FOREIGN KEY (requested_by)
         REFERENCES user_account (user_id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_status_request_reviewer FOREIGN KEY (reviewed_by)
         REFERENCES user_account (user_id)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
+        ON UPDATE RESTRICT ON DELETE RESTRICT,
     CONSTRAINT fk_status_request_status FOREIGN KEY (requested_status_id)
         REFERENCES status (status_id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -273,13 +332,29 @@ CREATE TABLE kpi (
     task_id           INT UNSIGNED NULL,
     assigned_user_id  INT UNSIGNED NOT NULL,
     assigned_by       INT UNSIGNED NOT NULL,
+    approved_by       INT UNSIGNED NULL,
     kpi_name          VARCHAR(120) NOT NULL,
     kpi_description   VARCHAR(500) NULL,
     target_value      DECIMAL(12,2) NOT NULL,
     current_value     DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    measurement_unit  VARCHAR(30) NOT NULL DEFAULT 'Number',
+    target_direction  VARCHAR(10) NOT NULL DEFAULT 'Higher',
+    approval_status   VARCHAR(20) NOT NULL DEFAULT 'Pending',
     due_date          DATE NULL,
     assigned_date     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    approved_date     DATETIME NULL,
     CONSTRAINT chk_kpi_values CHECK (target_value >= 0 AND current_value >= 0),
+    CONSTRAINT chk_kpi_target_direction CHECK (
+        target_direction IN ('Higher', 'Lower', 'Exact')
+    ),
+    CONSTRAINT chk_kpi_approval_status CHECK (
+        approval_status IN ('Pending', 'Approved', 'Rejected')
+    ),
+    CONSTRAINT chk_kpi_approval CHECK (
+        (approval_status = 'Pending' AND approved_by IS NULL AND approved_date IS NULL)
+        OR (approval_status IN ('Approved', 'Rejected')
+            AND approved_by IS NOT NULL AND approved_date IS NOT NULL)
+    ),
     CONSTRAINT fk_kpi_project FOREIGN KEY (project_id)
         REFERENCES project (project_id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -292,10 +367,14 @@ CREATE TABLE kpi (
     CONSTRAINT fk_kpi_assigner FOREIGN KEY (assigned_by)
         REFERENCES user_account (user_id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_kpi_approver FOREIGN KEY (approved_by)
+        REFERENCES user_account (user_id)
+        ON UPDATE RESTRICT ON DELETE RESTRICT,
     INDEX idx_kpi_project (project_id),
     INDEX idx_kpi_task (task_id),
     INDEX idx_kpi_assignee_due (assigned_user_id, due_date),
-    INDEX idx_kpi_assigner (assigned_by)
+    INDEX idx_kpi_assigner (assigned_by),
+    INDEX idx_kpi_approver_status (approved_by, approval_status)
 ) ENGINE = InnoDB;
 
 CREATE TABLE archive_record (
@@ -315,10 +394,10 @@ CREATE TABLE archive_record (
     ),
     CONSTRAINT fk_archive_project FOREIGN KEY (project_id)
         REFERENCES project (project_id)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
+        ON UPDATE RESTRICT ON DELETE RESTRICT,
     CONSTRAINT fk_archive_task FOREIGN KEY (task_id)
         REFERENCES task (task_id)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
+        ON UPDATE RESTRICT ON DELETE RESTRICT,
     CONSTRAINT fk_archive_user FOREIGN KEY (archived_by)
         REFERENCES user_account (user_id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -327,17 +406,16 @@ CREATE TABLE archive_record (
     INDEX idx_archive_user_date (archived_by, archived_date),
     INDEX idx_archive_restored (restored_date)
 ) ENGINE = InnoDB;
-
 -- =========================================================
--- SEED DATA
+-- SAMPLE DATA
 -- =========================================================
 
 -- Fictional development/test data for capstone_pm.
 -- The password_hash values below use a PHP password_hash()/password_verify()-compatible
 -- bcrypt format. They are fictional development-only hashes, not real credentials.
--- Replace every seed hash with fresh password_hash() output before deployment.
+-- Replace every sample password hash with fresh password_hash() output before deployment.
 
-USE Project_Core;
+USE capstone_pm;
 
 START TRANSACTION;
 
@@ -355,33 +433,49 @@ VALUES
     (2, 'WIP', 'Work is currently in progress.'),
     (3, 'Completed', 'Work has been completed.'),
     (4, 'Archive', 'Item is hidden from active work and retained for recovery.'),
-    (5, 'Suspended', 'Work is temporarily paused.');
+    (5, 'Suspended', 'Work is temporarily paused.'),
+    (6, 'On Hold', 'Work is waiting on something outside the team.');
+
+INSERT INTO country_timezone (country_timezone_id, country_code, timezone)
+VALUES
+    (1, 'US', 'America/Denver'),
+    (2, 'US', 'America/New_York'),
+    (3, 'US', 'UTC'),
+    (4, 'CA', 'America/Toronto'),
+    (5, 'GB', 'Europe/London'),
+    (6, 'AU', 'Australia/Sydney');
 
 INSERT INTO user_account
-    (user_id, role_id, manager_id, created_by, first_name, last_name, email,
-     username, password_hash, country_code, timezone, account_status)
+    (user_id, role_id, manager_id, created_by, country_timezone_id, first_name, last_name, email,
+     username, password_hash, account_status)
 VALUES
-    (1, 4, NULL, NULL, 'John', 'Doe', 'john.doe@email.com',
-     'jdoe.admin', 'PWHash1', 'US', 'America/Denver', 'Active');
+    (1, 4, NULL, NULL, 1, 'Bo', 'Nix', 'bo.nix@example.test',
+     'bnix.admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'Active');
 
 INSERT INTO user_account
-    (user_id, role_id, manager_id, created_by, first_name, last_name, email,
-     username, password_hash, country_code, timezone, account_status)
+    (user_id, role_id, manager_id, created_by, country_timezone_id, first_name, last_name, email,
+     username, password_hash, account_status)
 VALUES
-    (2, 3, 1, 1, 'Priya', 'Shah', 'priya.shah@example.test',
-     'pshah.director', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'US', 'America/New_York', 'Active'),
-    (3, 2, 2, 1, 'Mateo', 'Ruiz', 'mateo.ruiz@example.test',
-     'mruiz.manager', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'ES', 'Europe/Madrid', 'Active'),
-    (4, 2, 2, 1, 'Amina', 'Okafor', 'amina.okafor@example.test',
-     'aokafor.manager', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'NG', 'Africa/Lagos', 'Active'),
-    (5, 1, 3, 1, 'Sarah', 'Kim', 'sarah.kim@example.test',
-     'skim.user', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'KR', 'Asia/Seoul', 'Active'),
-    (6, 1, 3, 1, 'Noah', 'Williams', 'noah.williams@example.test',
-     'nwilliams.user', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'US', 'America/Chicago', 'Active'),
-    (7, 1, 4, 1, 'Elena', 'Petrova', 'elena.petrova@example.test',
-     'epetrova.user', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'DE', 'Europe/Berlin', 'Active'),
-    (8, 1, 4, 1, 'Liam', 'Chen', 'liam.chen@example.test',
-     'lchen.user', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'CA', 'America/Toronto', 'Locked');
+    (2, 3, 1, 1, 1, 'Courtland', 'Sutton', 'courtland.sutton@example.test',
+     'csutton.director', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'Active'),
+    (3, 2, 2, 1, 1, 'Pat', 'Surtain II', 'pat.surtain@example.test',
+     'psurtain.manager', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'Active'),
+    (4, 2, 2, 1, 1, 'Garett', 'Bolles', 'garett.bolles@example.test',
+     'gbolles.manager', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'Active'),
+    (5, 1, 3, 1, 1, 'Nik', 'Bonitto', 'nik.bonitto@example.test',
+     'nbonitto.user', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'Active'),
+    (6, 1, 3, 1, 1, 'Marvin', 'Mims Jr.', 'marvin.mims@example.test',
+     'mmims.user', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'Active'),
+    (7, 1, 4, 1, 1, 'Quinn', 'Meinerz', 'quinn.meinerz@example.test',
+     'qmeinerz.user', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'Active'),
+    (8, 1, 4, 1, 1, 'Zach', 'Allen', 'zach.allen@example.test',
+     'zallen.user', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'Locked'),
+    (9, 2, 2, 1, 1, 'Alex', 'Singleton', 'alex.singleton@example.test',
+     'asingleton.manager', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'Active'),
+    (10, 4, NULL, NULL, 1, 'John', 'Doe', 'johndoe@email.com',
+     'johndoe.admin', '$2y$10$L1LC9JvC09ss8XCTbjPVAOgB372eWnO6iGr6RPG7JrjrUliqJvkV6', 'Active');
+
+
 
 INSERT INTO project
     (project_id, project_owner_id, status_id, project_name, project_description,
@@ -454,24 +548,46 @@ INSERT INTO notification
     (notification_id, recipient_id, project_id, task_id, notification_type,
      notification_message, notification_date, is_read)
 VALUES
-    (1, 3, 1, 1, 'Task Completed', 'Sarah Kim completed Approve interface wireframes.', '2026-08-27 15:01:00', TRUE),
+    (1, 3, 1, 1, 'Task Completed', 'Nik Bonitto completed Approve interface wireframes.', '2026-08-27 15:01:00', TRUE),
     (2, 3, 1, 2, 'Status Request', 'A completion request is waiting for your review.', '2026-09-20 17:11:00', FALSE),
     (3, 5, 1, 2, 'Assignment', 'You were assigned to Build account dashboard.', '2026-09-01 09:01:00', TRUE),
     (4, 7, 2, 4, 'Assignment', 'You were assigned to Define regional metrics.', '2026-09-12 09:16:00', FALSE),
     (5, 1, NULL, NULL, 'System', 'A locked user account requires administrator review.', '2026-09-21 08:00:00', FALSE);
 
-INSERT INTO kpi
-    (kpi_id, project_id, task_id, assigned_user_id, assigned_by, kpi_name,
-     kpi_description, target_value, current_value, due_date, assigned_date)
+INSERT INTO issue
+    (issue_id, project_id, task_id, reported_by, assigned_to, issue_type,
+     issue_name, issue_description, priority, issue_status, start_time, completion_time)
 VALUES
-    (1, 1, 2, 5, 3, 'Dashboard test pass rate', 'Percent of dashboard test cases passing.',
-     95.00, 82.00, '2026-10-10', '2026-09-01 09:10:00'),
-    (2, 1, NULL, 6, 3, 'Critical defects', 'Number of unresolved critical portal defects; target is zero.',
-     0.00, 1.00, '2026-11-15', '2026-09-03 10:00:00'),
-    (3, 2, 4, 7, 4, 'Approved regional metrics', 'Count of metrics approved by all pilot regions.',
-     12.00, 4.00, '2026-10-15', '2026-09-12 09:20:00'),
-    (4, 3, 6, 5, 2, 'Accounts validated', 'Number of migrated accounts reconciled with the source.',
-     5000.00, 3725.00, '2026-09-30', '2026-07-15 08:10:00');
+    (1, 1, 2, 5, 6, 'Bug', 'Dashboard totals do not refresh',
+     'Summary totals remain unchanged after a task status update.',
+     'High', 'Resolved', '2026-09-15 08:00:00', '2026-09-15 18:00:00'),
+    (2, 1, 2, 6, 5, 'Issue', 'Incorrect timezone on activity log',
+     'Activity timestamps display in UTC instead of the user selected timezone.',
+     'Medium', 'Resolved', '2026-09-16 09:00:00', '2026-09-17 11:00:00'),
+    (3, 1, 3, 5, 6, 'Blocker', 'Security scan cannot start',
+     'The security review is blocked until the test environment is available.',
+     'Critical', 'Resolved', '2026-09-18 07:00:00', '2026-09-19 03:00:00'),
+    (4, 1, 2, 6, 5, 'Bug', 'Kanban card order resets',
+     'The selected card order resets after the board is refreshed.',
+     'Medium', 'In Progress', '2026-09-21 10:00:00', NULL);
+
+INSERT INTO kpi
+    (kpi_id, project_id, task_id, assigned_user_id, assigned_by, approved_by,
+     kpi_name, kpi_description, target_value, current_value, measurement_unit,
+     target_direction, approval_status, due_date, assigned_date, approved_date)
+VALUES
+    (1, 1, NULL, 5, 9, NULL, 'Project Completion Rate',
+     'Measures the percentage of projects completed on time and within scope. Indicates overall success in delivering results.',
+     90.00, 75.00, 'Percent', 'Higher', 'Pending', '2026-11-30', '2026-10-04 10:00:00', NULL),
+    (2, 1, NULL, 6, 9, NULL, 'Task / Milestone Completion',
+     'Tracks the percentage of tasks or milestones completed within scheduled deadlines and helps identify bottlenecks or delays early.',
+     90.00, 67.00, 'Percent', 'Higher', 'Pending', '2026-11-30', '2026-10-04 10:05:00', NULL),
+    (3, 1, NULL, 5, 9, NULL, 'Time to Resolution',
+     'Measures the average time taken to resolve issues, bugs, or blockers logged in the tool.',
+     24.00, 18.67, 'Hours', 'Lower', 'Pending', '2026-11-30', '2026-10-04 10:10:00', NULL),
+    (4, 1, NULL, 6, 9, NULL, 'Planned vs. Actual Hours',
+     'Compares estimated effort to actual logged hours, highlighting accuracy in planning and forecasting.',
+     200.00, 215.00, 'Hours', 'Exact', 'Pending', '2026-11-30', '2026-10-04 10:15:00', NULL);
 
 INSERT INTO archive_record
     (archive_id, project_id, task_id, archived_by, archive_reason, archived_date, restored_date)
@@ -482,9 +598,10 @@ VALUES
 
 COMMIT;
 
--- Create a new user tester that can access the Project_Core database
+
+-- Create a new user tester that can access the capstone_pm database
 -- Reference: https://www.digitalocean.com/community/tutorials/how-to-create-a-new-user-and-grant-permissions-in-mysql
-GRANT ALL PRIVILEGES ON Project_Core.* TO 'tester'@'127.0.0.1';
-GRANT ALL PRIVILEGES ON Project_Core.* TO 'tester'@'localhost';
+GRANT ALL PRIVILEGES ON capstone_pm.* TO 'tester'@'127.0.0.1';
+GRANT ALL PRIVILEGES ON capstone_pm.* TO 'tester'@'localhost';
 FLUSH PRIVILEGES; -- This FLUSH statement is critical without which the CREATE USER will NOT happen!
 -- when connecting to the database, use tester

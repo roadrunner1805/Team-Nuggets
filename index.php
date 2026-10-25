@@ -29,15 +29,14 @@ include 'header.php';
   <h2>Quick Test logins <br> (REMOVE BEFORE DEPLOYMENT)</h2>
   <?php
   $testUsers = [
-    'Admin'    => ['johndoe@email.com',   'hashed_pw_1'],
-    'Director' => ['alicebrown@email.com','hashed_pw_3'],
-    'Manager'  => ['janesmith@email.com', 'hashed_pw_2'],
-    'User'     => ['caroldavis@email.com','hashed_pw_5'],
+    'System Admin' => 4,
+    'Director'     => 3,
+    'Manager'      => 2,
+    'User'         => 1,
   ];
-  foreach ($testUsers as $role => [$email, $pw]): ?>
-  <form action="handler.php" method="post">
-    <input type="hidden" name="un" value="<?= $email ?>">
-    <input type="hidden" name="pw" value="<?= $pw ?>">
+  foreach ($testUsers as $role => $roleId): ?>
+  <form action="quick_login.php" method="post">
+    <input type="hidden" name="role_id" value="<?= $roleId ?>">
     <button type="submit" class="gray"><?= $role ?></button>
   </form>
   <?php endforeach; ?>
