@@ -9,10 +9,12 @@ include 'header.php';
 <main>
   <h1>Team Overview</h1>
 
-  <details class="panel">
-    <summary class="btn">+ New task</summary>
-    <h2>New task</h2>
-    <form>
+  <div class="panel">
+    <h2>Tasks on time <button type="button" id="ntToggle" style="float:right" onclick="toggleNewTask()">+ New task</button></h2>
+    <p class="rate" id="rate"></p>
+
+    <form id="ntForm" class="new-project" onsubmit="createTask(event)" hidden>
+      <h3>New task</h3>
       <label>Task name <span class="req">*</span></label>
       <input type="text" id="ntName" required>
 
@@ -43,8 +45,8 @@ include 'header.php';
           </div>
         </div>
         <div>
-          <label>Deadline</label>
-          <input type="date" id="ntDue">
+          <label>Deadline <span class="req">*</span></label>
+          <input type="date" id="ntDue" required>
         </div>
       </div>
 
@@ -52,34 +54,18 @@ include 'header.php';
       <button type="submit">Create task</button>
       <button type="reset" class="gray">Clear</button>
     </form>
-  </details>
-
-  <div class="panel">
-    <h2>Task completion rate</h2>
-    <p class="rate">33% <span class="sub">1 of 3 tasks completed</span></p>
-  </div>
-
-  <div class="panel">
-    <h2>Task list</h2>
-    <table>
-      <tr><th>Task</th><th>Project</th><th>Assigned to</th><th>Deadline</th><th>Status</th></tr>
-      <tr><td>Task 1</td><td>Project 1</td><td>Joshua Branch <span class="role">(User)</span></td><td>Oct 1</td><td>Not Started</td></tr>
-      <tr><td>Task 2</td><td>Project 1</td><td>Joshua Branch <span class="role">(User)</span></td><td>Oct 4</td><td>WIP</td></tr>
-      <tr><td>Task 3</td><td>Project 1</td><td>Ethan Nordman <span class="role">(User)</span></td><td>Sep 30</td><td>Completed</td></tr>
-    </table>
   </div>
 
   <div class="panel">
     <h2>Delays and bottlenecks</h2>
     <table>
-      <tr><th>Task</th><th>Assigned to</th><th>Deadline</th><th>Status</th><th>Issue</th></tr>
-      <tr><td>Task 1</td><td>Joshua Branch <span class="role">(User)</span></td><td>Oct 1</td><td>Not Started</td><td class="late">1 day overdue</td></tr>
-      <tr><td>Task 2</td><td>Joshua Branch <span class="role">(User)</span></td><td>Oct 4</td><td>WIP</td><td class="soon">Due in 2 days, waiting on approval</td></tr>
+      <thead><tr><th>Task</th><th>Assigned to</th><th>Deadline</th><th>Status</th><th>Issue</th></tr></thead>
+      <tbody id="delays"></tbody>
     </table>
   </div>
 
   <div class="panel">
-    <h2>KPI: Time to resolution</h2>
+    <h2>Time to resolution</h2>
     <p class="rate">2.3 days <span class="sub">average across 3 resolved issues</span></p>
     <table>
       <tr><th>Issue</th><th>Type</th><th>Task</th><th>Logged</th><th>Resolved</th><th>Time</th></tr>
@@ -93,57 +79,25 @@ include 'header.php';
   <div class="panel">
     <h2>Approval queue</h2>
     <table>
-      <tr><th>Task</th><th>Requested by</th><th>Current status</th><th>Requested status</th><th></th></tr>
-      <tr>
-        <td>Task 2</td><td>Joshua Branch <span class="role">(User)</span></td><td>WIP</td><td>Completed</td>
-        <td><button>Approve</button> <button class="gray">Send back</button></td>
-      </tr>
+      <thead><tr><th>Task</th><th>Requested by</th><th>Current status</th><th>Requested status</th><th></th></tr></thead>
+      <tbody id="approvals"></tbody>
     </table>
   </div>
 
   <div class="panel">
     <h2>My team</h2>
     <table>
-      <tr><th>User</th><th>Open tasks</th></tr>
-      <tr><td>Joshua Branch <span class="role">(User)</span></td><td>2</td></tr>
-      <tr><td>Ethan Nordman <span class="role">(User)</span></td><td>1</td></tr>
+      <thead><tr><th>User</th><th>Open tasks</th></tr></thead>
+      <tbody id="team"></tbody>
     </table>
   </div>
 
   <div class="panel">
     <h2>Project board — Project 1</h2>
-    <div class="board">
-      <div class="col">
-        <h3>Not Started (1)</h3>
-        <div class="card">
-          <div class="card-title">Task 1</div>
-          <div class="card-desc">Set up the project database and seed it with test data.</div>
-          <div class="card-meta">
-            <span>Joshua Branch</span>
-            <span>4:00 planned, 0:00 actual</span>
-            <span>Due Oct 1 <small class="late">Overdue</small></span>
-          </div>
-          <details>
-            <summary class="btn gray small">Edit</summary>
-            <form class="card-edit">
-              <label>Task name *</label><input value="Task 1" required>
-              <label>Description *</label><textarea required>Set up the project database and seed it with test data.</textarea>
-              <label>Assign to *</label><select required><option selected>Joshua Branch</option><option>Ethan Nordman</option></select>
-              <label>Planned hours *</label>
-              <div class="hours"><input type="number" min="0" value="4" required> : <select><option selected>00</option><option>15</option><option>30</option><option>45</option></select></div>
-              <label>Deadline</label><input type="date" value="2026-10-01">
-              <br><br><button type="submit" class="small">Save</button> <button type="button" class="gray small">Delete</button>
-            </form>
-          </details>
-        </div>
-      </div>
-      <div class="col wip"><h3>WIP (0)</h3></div>
-      <div class="col hold"><h3>On Hold (0)</h3></div>
-      <div class="col done"><h3>Completed (0)</h3></div>
-      <div class="col"><h3>Archive (0)</h3></div>
-      <div class="col suspended"><h3>Suspended (0)</h3></div>
-    </div>
+    <div class="board" id="board"></div>
   </div>
 </main>
+
+<script src="js/manager.js?v=<?= filemtime(__DIR__ . '/js/manager.js') ?>"></script>
 
 <?php include 'footer.php'; ?>
