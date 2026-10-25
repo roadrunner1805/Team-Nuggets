@@ -8,7 +8,7 @@ $showNav = $showNav ?? true;
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= htmlspecialchars($pageTitle) ?></title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=<?= filemtime(__DIR__ . '/style.css') ?>">
   <script>
     // Dark mode: remember the choice across pages
     if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');

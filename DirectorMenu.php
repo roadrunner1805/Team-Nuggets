@@ -12,7 +12,7 @@ include 'header.php';
   <div class="row">
   <div class="panel">
     <h2>Project completion rate</h2>
-    <p class="rate">50% <span class="sub">1 of 2 on time and in scope</span></p>
+    <p class="rate" id="projRate">50% <span class="sub">1 of 2 on time and in scope</span></p>
   </div>
 
   <div class="panel">
@@ -27,12 +27,46 @@ include 'header.php';
   </div>
 
   <div class="panel">
-    <h2>Projects <button style="float:right">+ New project</button></h2>
-    <table>
+    <div class="panel-head">
+      <h2>Projects</h2>
+      <div class="panel-tools">
+        <input type="search" id="projSearch" placeholder="Search by project or manager" oninput="searchProjects()">
+        <button type="button" id="npToggle" onclick="toggleNewProject()">+ New project</button>
+      </div>
+    </div>
+
+    <form id="npForm" class="new-project" onsubmit="createProject(event)" hidden>
+      <h3>New project</h3>
+      <label>Project name <span class="req">*</span></label>
+      <input type="text" id="npName" required>
+
+      <div class="row">
+        <div>
+          <label>Manager <span class="req">*</span></label>
+          <select id="npManager" required>
+            <option value="">Select a manager</option>
+            <option>Kyle Hardee (Lvl 1 Manager)</option>
+            <option>Jaedon Ruiz (Lvl 1 Manager)</option>
+          </select>
+        </div>
+        <div>
+          <label>Deadline <span class="req">*</span></label>
+          <input type="date" id="npDue" required>
+        </div>
+      </div>
+
+      <br>
+      <button type="submit">Create project</button>
+      <button type="reset" class="gray">Clear</button>
+    </form>
+    <p id="npDone" class="done-msg" hidden></p>
+
+    <table id="projTable">
       <tr><th>Project</th><th>Manager</th><th>Behind</th><th>Completed</th><th>Deadline</th><th>Status</th></tr>
-      <tr><td>Project 1</td><td>Kyle Hardee <span class="role">(Lvl 1 Manager)</span></td><td>0</td><td>1</td><td><input type="date" value="2026-10-30"></td><td>WIP</td></tr>
-      <tr><td>Project 2</td><td>Jaedon Ruiz <span class="role">(Lvl 1 Manager)</span></td><td>1</td><td>0</td><td><input type="date" value="2026-10-15"> <small class="late">At risk</small></td><td>Not started</td></tr>
+      <tr><td>Project 1</td><td>Kyle Hardee <span class="role">(Lvl 1 Manager)</span></td><td>0</td><td>1</td><td><input type="date" value="2026-10-30" required onchange="updateRate()"></td><td>WIP</td></tr>
+      <tr><td>Project 2</td><td>Jaedon Ruiz <span class="role">(Lvl 1 Manager)</span></td><td>1</td><td>0</td><td><input type="date" value="2026-10-15" required onchange="updateRate()"></td><td>Not started</td></tr>
     </table>
+    <p id="projNone" class="sub" hidden>No projects match.</p>
   </div>
 
   <div class="panel">
@@ -47,7 +81,7 @@ include 'header.php';
             <span>Project 1</span>
             <span>Joshua Branch</span>
             <span>4:00 planned, 0:00 actual</span>
-            <span>Due Oct 1 <small class="late">Overdue</small></span>
+            <span>Due Oct 1</span>
           </div>
         </div>
       </div>
@@ -58,5 +92,7 @@ include 'header.php';
     </div>
   </div>
 </main>
+
+<script src="js/director.js?v=<?= filemtime(__DIR__ . '/js/director.js') ?>"></script>
 
 <?php include 'footer.php'; ?>

@@ -22,7 +22,7 @@ header a { color: #d9600f; }
 main {
   width: 100%;
   box-sizing: border-box;
-  max-width: 1100px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 20px;
 }
@@ -66,7 +66,7 @@ th { font-size: 12px; color: #777; text-transform: uppercase; }
 .board { display: flex; gap: 10px; overflow-x: auto; }
 .col {
   flex: 1;
-  min-width: 180px;
+  min-width: 140px;
   background: #f8f7f3;
   border: 1px solid #ddd;
   border-radius: 8px;
@@ -168,3 +168,34 @@ html.dark .card-desc, html.dark .card-meta span, html.dark footer { color: #aaa;
 
 html.dark .card small.late { color: #e2645f; }
 html.dark .card small.soon { color: #e3b23e; }
+
+/* Confirmation messages after a button press */
+.done-msg { font-size: 12px; color: #2e8b57; font-weight: bold; }
+html.dark .done-msg { color: #4fbb7c; }
+.done-msg code { font-size: 13px; color: inherit; user-select: all; }
+.confirm-reset { font-size: 13px; font-weight: bold; }
+td button.small { margin-top: 0; }
+.card small.pending-note { color: #c48a12; font-weight: bold; margin-top: 4px; }
+.card small.pending-note[hidden] { display: none; }
+.new-project { border-top: 1px solid #ddd; margin: 12px 0; padding-top: 4px; }
+.new-project h3 { font-size: 14px; margin: 8px 0 0; }
+html.dark .new-project { border-color: #444; }
+
+/* Dragging cards on the user board */
+.board .card[draggable=true] { cursor: grab; }
+.board .card.dragging { opacity: 0.5; }
+.col.drag-over { background: #f1ece0; border-style: dashed; border-color: #d9600f; }
+html.dark .col.drag-over { background: #2e2b25; }
+.card .hours-error { font-size: 12px; margin: 6px 0 0; }
+
+/* Search box next to a panel heading */
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+.panel-head h2 { margin: 0; white-space: nowrap; }
+.panel-head input { width: auto; min-width: 0; margin-top: 0; flex: 0 1 260px; }
+.panel-tools { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.panel-tools input { width: 240px; min-width: 0; margin-top: 0; flex: 0 1 auto; }
+.panel-tools button { white-space: nowrap; }
+
+/* Two fields side by side in the small login-style boxes */
+.login .row { gap: 10px; flex-wrap: nowrap; }
+.login .row > div { min-width: 0; }

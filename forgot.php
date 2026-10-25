@@ -15,11 +15,16 @@ $sent = $_SERVER['REQUEST_METHOD'] === 'POST';
   <a href="index.php">Back to sign in</a>
   <?php else: ?>
   <form action="forgot.php" method="post">
-    <label>First name</label>
-    <input type="text" name="fname" required>
-
-    <label>Last name</label>
-    <input type="text" name="lname" required>
+    <div class="row">
+      <div>
+        <label>First name</label>
+        <input type="text" name="fname" required>
+      </div>
+      <div>
+        <label>Last name</label>
+        <input type="text" name="lname" required>
+      </div>
+    </div>
 
     <label>Email</label>
     <input type="email" name="email" required>
