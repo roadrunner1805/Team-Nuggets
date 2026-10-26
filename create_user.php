@@ -45,7 +45,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$mysqli) {
             $errors[] = 'Could not connect to the user database.';
         } else {
-            mysqli_set_charset($mysqli, 'utf8mb4');
             $passwordHash = password_hash($password, PASSWORD_DEFAULT);
             $createdAt = date('Y-m-d H:i:s');
             $updatedAt = $createdAt;
