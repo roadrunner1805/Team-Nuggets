@@ -62,6 +62,11 @@ table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd; font-size: 14px; }
 th { font-size: 12px; color: #777; text-transform: uppercase; }
 
+/* On small screens, wide tables scroll sideways inside their panel */
+@media (max-width: 600px) {
+  .panel > table { display: block; overflow-x: auto; }
+}
+
 /* Kanban board */
 .board { display: flex; gap: 10px; overflow-x: auto; }
 .col {
@@ -131,7 +136,7 @@ td input[type=date], .hours input[type=date] { width: auto; }
 .next-head { border-color: #e3b23e; }
 
 /* Status count tiles */
-.tiles { display: flex; gap: 10px; }
+.tiles { display: flex; flex-wrap: wrap; gap: 10px; }
 .tile { flex: 1; min-width: 120px; background: #f8f7f3; border: 1px solid #ddd; border-top: 4px solid #999; border-radius: 8px; padding: 12px; font-size: 14px; color: #555; }
 .tile.wip { border-top-color: #e3b23e; }
 .tile.done { border-top-color: #4fbb7c; }
