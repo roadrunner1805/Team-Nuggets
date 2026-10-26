@@ -62,6 +62,11 @@ table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd; font-size: 14px; }
 th { font-size: 12px; color: #777; text-transform: uppercase; }
 
+/* On small screens, wide tables scroll sideways inside their panel */
+@media (max-width: 600px) {
+  .panel > table { display: block; overflow-x: auto; }
+}
+
 /* Kanban board */
 .board { display: flex; gap: 10px; overflow-x: auto; }
 .col {

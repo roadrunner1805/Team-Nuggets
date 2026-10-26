@@ -148,7 +148,7 @@ function showRate() {
   }
 
   var rate = document.getElementById('rate');
-  rate.innerHTML = percent + '% <span class="sub">' + onTime + ' of ' + tasks.length + ' tasks on time or on track</span>';
+  rate.innerHTML = `${percent}% <span class="sub">${onTime} of ${tasks.length} tasks on time or on track</span>`;
 }
 
 function showDelays() {
@@ -186,13 +186,14 @@ function showDelays() {
       continue;
     }
 
-    html = html + '<tr>';
-    html = html + '<td>' + safeText(task.name) + '</td>';
-    html = html + '<td>' + task.user + ' <span class="role">(User)</span></td>';
-    html = html + '<td>' + formatDate(task.due) + '</td>';
-    html = html + '<td>' + task.status + '</td>';
-    html = html + '<td class="' + color + '">' + issue + '</td>';
-    html = html + '</tr>';
+    html += `
+      <tr>
+        <td>${safeText(task.name)}</td>
+        <td>${task.user} <span class="role">(User)</span></td>
+        <td>${formatDate(task.due)}</td>
+        <td>${task.status}</td>
+        <td class="${color}">${issue}</td>
+      </tr>`;
   }
 
   if (html === '') {
@@ -212,16 +213,17 @@ function showApprovals() {
       continue;
     }
 
-    html = html + '<tr>';
-    html = html + '<td>' + safeText(task.name) + '</td>';
-    html = html + '<td>' + task.user + ' <span class="role">(User)</span></td>';
-    html = html + '<td>' + task.status + '</td>';
-    html = html + '<td>' + task.requested + '</td>';
-    html = html + '<td>';
-    html = html + '<button onclick="approve(' + i + ')">Approve</button> ';
-    html = html + '<button class="gray" onclick="sendBack(' + i + ')">Send back</button>';
-    html = html + '</td>';
-    html = html + '</tr>';
+    html += `
+      <tr>
+        <td>${safeText(task.name)}</td>
+        <td>${task.user} <span class="role">(User)</span></td>
+        <td>${task.status}</td>
+        <td>${task.requested}</td>
+        <td>
+          <button onclick="approve(${i})">Approve</button>
+          <button class="gray" onclick="sendBack(${i})">Send back</button>
+        </td>
+      </tr>`;
   }
 
   if (html === '') {
@@ -244,10 +246,11 @@ function showTeam() {
       }
     }
 
-    html = html + '<tr>';
-    html = html + '<td>' + person + ' <span class="role">(User)</span></td>';
-    html = html + '<td>' + openTasks + '</td>';
-    html = html + '</tr>';
+    html += `
+      <tr>
+        <td>${person} <span class="role">(User)</span></td>
+        <td>${openTasks}</td>
+      </tr>`;
   }
 
   document.getElementById('team').innerHTML = html;
@@ -272,15 +275,16 @@ function showBoard() {
     var count = 0;
     for (var i = 0; i < tasks.length; i++) {
       if (tasks[i].status === status) {
-        cardsHtml = cardsHtml + makeCard(i);
+        cardsHtml += makeCard(i);
         count = count + 1;
       }
     }
 
-    html = html + '<div class="' + columnClass + '">';
-    html = html + '<h3>' + status + ' (' + count + ')</h3>';
-    html = html + cardsHtml;
-    html = html + '</div>';
+    html += `
+      <div class="${columnClass}">
+        <h3>${status} (${count})</h3>
+        ${cardsHtml}
+      </div>`;
   }
 
   document.getElementById('board').innerHTML = html;
@@ -304,86 +308,81 @@ function makeCard(n) {
     cardClass = 'card pending';
   }
 
-  var html = '';
-  html = html + '<div class="' + cardClass + '">';
-  html = html + '<div class="card-title">' + safeText(task.name) + '</div>';
-  html = html + '<div class="card-desc">' + safeText(task.description) + '</div>';
-  html = html + '<div class="card-meta">';
-  html = html + '<span>' + task.user + '</span>';
-  html = html + '<span>' + formatHours(task.planned) + ' planned, ' + formatHours(task.actual) + ' actual</span>';
-  html = html + '<span>Due ' + formatDate(task.due) + label + '</span>';
-  html = html + '</div>';
-
+  var pendingNote = '';
   if (task.requested !== '') {
-    html = html + '<small class="pending-note">Waiting for your approval</small>';
+    pendingNote = '<small class="pending-note">Waiting for your approval</small>';
   }
 
-  // ----- The Edit form -----
-  html = html + '<details>';
-  html = html + '<summary class="btn gray small">Edit</summary>';
-  html = html + '<form class="card-edit" onsubmit="saveTask(event, ' + n + ')">';
-
-  html = html + '<label>Task name *</label>';
-  html = html + '<input id="editName' + n + '" value="' + safeText(task.name) + '" required>';
-
-  html = html + '<label>Description *</label>';
-  html = html + '<textarea id="editDesc' + n + '" required>' + safeText(task.description) + '</textarea>';
-
-  html = html + '<label>Assign to *</label>';
-  html = html + '<select id="editUser' + n + '">';
+  // Options for the "Assign to" dropdown
+  var userOptions = '';
   for (var p = 0; p < team.length; p++) {
-    if (team[p] === task.user) {
-      html = html + '<option selected>' + team[p] + '</option>';
-    } else {
-      html = html + '<option>' + team[p] + '</option>';
-    }
+    var userSelected = team[p] === task.user ? ' selected' : '';
+    userOptions += `<option${userSelected}>${team[p]}</option>`;
   }
-  html = html + '</select>';
 
+  // Options for the planned minutes dropdown
   var plannedHours = Math.floor(task.planned / 60);
   var plannedMinutes = task.planned % 60;
   var minuteChoices = [0, 15, 30, 45];
 
-  html = html + '<label>Planned hours *</label>';
-  html = html + '<div class="hours">';
-  html = html + '<input type="number" id="editHrs' + n + '" min="0" value="' + plannedHours + '" required> : ';
-  html = html + '<select id="editMins' + n + '">';
+  var minuteOptions = '';
   for (var m = 0; m < minuteChoices.length; m++) {
     var text = String(minuteChoices[m]);
     if (text === '0') {
       text = '00';
     }
-    if (minuteChoices[m] === plannedMinutes) {
-      html = html + '<option value="' + minuteChoices[m] + '" selected>' + text + '</option>';
-    } else {
-      html = html + '<option value="' + minuteChoices[m] + '">' + text + '</option>';
-    }
+    var minuteSelected = minuteChoices[m] === plannedMinutes ? ' selected' : '';
+    minuteOptions += `<option value="${minuteChoices[m]}"${minuteSelected}>${text}</option>`;
   }
-  html = html + '</select>';
-  html = html + '</div>';
 
-  html = html + '<label>Deadline *</label>';
-  html = html + '<input type="date" id="editDue' + n + '" value="' + task.due + '" required>';
-
-  html = html + '<label>Status</label>';
-  html = html + '<select id="editStatus' + n + '">';
+  // Options for the "Status" dropdown
+  var statusOptions = '';
   for (var s = 0; s < statuses.length; s++) {
-    if (statuses[s] === task.status) {
-      html = html + '<option selected>' + statuses[s] + '</option>';
-    } else {
-      html = html + '<option>' + statuses[s] + '</option>';
-    }
+    var statusSelected = statuses[s] === task.status ? ' selected' : '';
+    statusOptions += `<option${statusSelected}>${statuses[s]}</option>`;
   }
-  html = html + '</select>';
 
-  html = html + '<br><br>';
-  html = html + '<button type="submit" class="small">Save</button> ';
-  html = html + '<button type="button" class="gray small" onclick="deleteTask(' + n + ')">Delete</button>';
-  html = html + '</form>';
-  html = html + '</details>';
-  html = html + '</div>';
+  return `
+    <div class="${cardClass}">
+      <div class="card-title">${safeText(task.name)}</div>
+      <div class="card-desc">${safeText(task.description)}</div>
+      <div class="card-meta">
+        <span>${task.user}</span>
+        <span>${formatHours(task.planned)} planned, ${formatHours(task.actual)} actual</span>
+        <span>Due ${formatDate(task.due)}${label}</span>
+      </div>
+      ${pendingNote}
 
-  return html;
+      <details>
+        <summary class="btn gray small">Edit</summary>
+        <form class="card-edit" onsubmit="saveTask(event, ${n})">
+          <label>Task name *</label>
+          <input id="editName${n}" value="${safeText(task.name)}" required>
+
+          <label>Description *</label>
+          <textarea id="editDesc${n}" required>${safeText(task.description)}</textarea>
+
+          <label>Assign to *</label>
+          <select id="editUser${n}">${userOptions}</select>
+
+          <label>Planned hours *</label>
+          <div class="hours">
+            <input type="number" id="editHrs${n}" min="0" value="${plannedHours}" required> :
+            <select id="editMins${n}">${minuteOptions}</select>
+          </div>
+
+          <label>Deadline *</label>
+          <input type="date" id="editDue${n}" value="${task.due}" required>
+
+          <label>Status</label>
+          <select id="editStatus${n}">${statusOptions}</select>
+
+          <br><br>
+          <button type="submit" class="small">Save</button>
+          <button type="button" class="gray small" onclick="deleteTask(${n})">Delete</button>
+        </form>
+      </details>
+    </div>`;
 }
 
 
