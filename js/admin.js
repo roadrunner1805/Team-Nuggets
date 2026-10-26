@@ -1,83 +1,121 @@
-// Ask in the row itself, then swap the button for a temporary password
-var RESET_BUTTON = '<button class="gray" onclick="resetPassword(this)">Reset password</button>';
+// ----- Reset password -----
 
-function resetPassword(btn) {
-  btn.parentNode.innerHTML =
-    '<span class="confirm-reset">Reset?</span> ' +
-    '<button class="small" onclick="confirmReset(this)">Yes</button> ' +
-    '<button class="gray small" onclick="cancelReset(this)">No</button>';
-}
+function resetPassword(button) {
+  var cell = button.parentNode;
 
-function cancelReset(btn) {
-  btn.parentNode.innerHTML = RESET_BUTTON;
-}
+  var html = '';
+  html = html + '<span class="confirm-reset">Reset?</span> ';
+  html = html + '<button class="small" onclick="confirmReset(this)">Yes</button> ';
+  html = html + '<button class="gray small" onclick="cancelReset(this)">No</button>';
 
-function confirmReset(btn) {
-  var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
-  var bytes = crypto.getRandomValues(new Uint8Array(10));
-  var temp = '';
-  bytes.forEach(function (b) { temp += chars[b % chars.length]; });
-
-  btn.parentNode.innerHTML = '<span class="temp-pw">Temp password<br><code>' + temp + '</code></span>';
+  cell.innerHTML = html;
 }
 
-var reportsTo = {
-  user: ['Kyle Hardee (Lvl 1 Manager)', 'Jaedon Ruiz (Lvl 1 Manager)'],
-  manager: ['Braeden Goodwin (Director)'],
-  director: []
-};
-function updateReportsTo() {
-  var options = reportsTo[document.getElementById('nuRole').value];
-  var select = document.getElementById('nuReports');
-  select.innerHTML = '';
-  select.add(new Option('Select a manager', ''));
-  options.forEach(function (name) { select.add(new Option(name)); });
-  document.getElementById('nuReportsWrap').style.display = options.length ? '' : 'none';
-}
-// Email: first.last@example.test
-// Username: 1st letter of first name + first 6 of last name (7 chars max),
-// then a number from character 8 on if that username is already taken
-function makeUsername(first, last) {
-  var base = first.charAt(0) + last.slice(0, 6);
-  var taken = [];
-  document.querySelectorAll('#acctTable tbody tr').forEach(function (row) {
-    taken.push(row.cells[0].textContent.trim());
-  });
-  var name = base, n = 1;
-  while (taken.indexOf(name) !== -1) name = base + n++;
-  return name;
-}
-function updateLogin() {
-  var clean = function (s) { return s.toLowerCase().replace(/[^a-z]/g, ''); };
-  var first = clean(document.getElementById('nuFirst').value);
-  var last = clean(document.getElementById('nuLast').value);
-  var ready = first && last;
-  document.getElementById('nuEmail').value = ready ? first + '.' + last + '@example.test' : '';
-  document.getElementById('nuUsername').value = ready ? makeUsername(first, last) : '';
-}
-// Matches the search text against each row's username and email columns.
-// id is the prefix shared by the table's elements: acct or reset
-function filterTable(id) {
-  var q = document.getElementById(id + 'Search').value.trim().toLowerCase();
-  var shown = 0;
-  document.querySelectorAll('#' + id + 'Table tbody tr').forEach(function (row) {
-    var text = (row.cells[0].textContent + ' ' + row.cells[1].textContent).toLowerCase();
-    var match = text.indexOf(q) !== -1;
-    row.style.display = match ? '' : 'none';
-    if (match) shown++;
-  });
-  document.getElementById(id + 'None').style.display = shown ? 'none' : '';
+function cancelReset(button) {
+  var cell = button.parentNode;
+  cell.innerHTML = '<button class="gray" onclick="resetPassword(this)">Reset password</button>';
 }
 
-// Cap a list at 5 rows; anything past that scrolls
-function sizeTable(id) {
-  var table = document.getElementById(id + 'Table');
-  var row = table.querySelector('tbody tr');
-  if (!row) return;
-  document.getElementById(id + 'Wrap').style.maxHeight =
-    (table.tHead.offsetHeight + row.offsetHeight * 5) + 'px';
+function confirmReset(button) {
+  var cell = button.parentNode;
+
+  var letters = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+
+  var password = '';
+  for (var i = 0; i < 10; i++) {
+    var randomSpot = Math.floor(Math.random() * letters.length);
+    password = password + letters[randomSpot];
+  }
+
+  cell.innerHTML = '<span class="done-msg">Temp password<br><code>' + password + '</code></span>';
 }
 
-updateReportsTo();
-sizeTable('acct');
-sizeTable('reset');
+
+// ----- Create account -----
+
+function createAccount(event) {
+  event.preventDefault();
+
+  var firstName = document.getElementById('nuFirst').value;
+  var lastName = document.getElementById('nuLast').value;
+  var name = firstName + ' ' + lastName;
+  var role = document.getElementById('nuRole').value;
+
+  if (role === 'Level 1 Manager') {
+    role = 'Lvl 1 Manager';
+  }
+
+  var table = document.getElementById('acctTable');
+  var row = table.insertRow();
+
+  var nameCell = row.insertCell();
+  nameCell.textContent = name;
+
+  var roleCell = row.insertCell();
+  roleCell.textContent = role;
+
+  var buttonCell = row.insertCell();
+  buttonCell.innerHTML = '<button class="gray" onclick="resetPassword(this)">Reset password</button>';
+
+  document.getElementById('nuForm').reset();
+
+  var message = document.getElementById('nuDone');
+  message.textContent = 'Account created for ' + name + '.';
+  message.hidden = false;
+
+  searchTable('acct');
+}
+
+
+// ----- Search boxes -----
+
+function searchTable(name) {
+  var searchText = document.getElementById(name + 'Search').value.toLowerCase();
+
+  var table = document.getElementById(name + 'Table');
+  var rowsShown = 0;
+
+  for (var i = 1; i < table.rows.length; i++) {
+    var row = table.rows[i];
+
+    var rowText = '';
+    for (var c = 0; c < row.cells.length - 1; c++) {
+      rowText = rowText + row.cells[c].textContent + ' ';
+    }
+    rowText = rowText.toLowerCase();
+
+    if (rowText.indexOf(searchText) === -1) {
+      row.hidden = true;
+    } else {
+      row.hidden = false;
+      rowsShown = rowsShown + 1;
+    }
+  }
+
+  if (rowsShown === 0) {
+    document.getElementById(name + 'None').hidden = false;
+  } else {
+    document.getElementById(name + 'None').hidden = true;
+  }
+}
+
+
+// ----- Restore (Archive and recovery) -----
+
+function restoreItem(button) {
+  var cell = button.parentNode;
+  var row = cell.parentNode;
+
+  var itemName = row.cells[0].textContent;
+
+  row.remove();
+
+  var message = document.getElementById('archiveDone');
+  message.textContent = itemName + ' restored.';
+  message.hidden = false;
+
+  var table = document.getElementById('archiveTable');
+  if (table.rows.length === 1) {
+    document.getElementById('archiveNone').hidden = false;
+  }
+}
