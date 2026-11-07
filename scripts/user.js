@@ -82,6 +82,76 @@ function submitUpdate(button) {
 }
 
 
+// ----- Putting my tasks on the board (from ex_database/data.js) -----
+
+function formatDate(date) {
+  var monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var parts = date.split('-');
+  return monthNames[Number(parts[1]) - 1] + ' ' + Number(parts[2]);
+}
+
+function showMyTasks() {
+  var todayText = dateFromToday(0);
+
+  // Use the signed-in person if they have sample tasks
+  var signedIn = document.querySelector('.board').dataset.user;
+  for (var t = 0; t < tasks.length; t++) {
+    if (tasks[t].user === signedIn) {
+      currentUser = signedIn;
+      break;
+    }
+  }
+
+  for (var i = 0; i < tasks.length; i++) {
+    var task = tasks[i];
+    if (task.user !== currentUser) {
+      continue;
+    }
+
+    var label = '';
+    var closed = task.status === 'Completed' || task.status === 'Archive' || task.status === 'Suspended';
+    if (closed === false && task.due < todayText) {
+      label = ' <small class="late">Overdue</small>';
+    }
+
+    document.getElementById(task.status).insertAdjacentHTML('beforeend', `
+      <div class="card" data-status="${task.status}">
+        <div class="card-title">${task.name}</div>
+        <div class="card-desc">${task.description}</div>
+        <div class="card-meta">
+          <span>${task.project}</span>
+          <span class="hours-text">${formatHours(task.planned)} planned, ${formatHours(task.actual)} actual</span>
+          <span>Due ${formatDate(task.due)}${label}</span>
+        </div>
+        <small class="pending-note" hidden></small>
+        <details>
+          <summary class="btn gray small">Update</summary>
+          <div class="card-edit">
+            <label>Actual hours <span class="req">*</span></label>
+            <div class="hours"><input type="number" class="act-hrs" min="0" value="${Math.floor(task.actual / 60)}"> : <select class="act-mins">${minuteOptions(task.actual % 60)}</select></div>
+            <label>Status note</label>
+            <textarea placeholder="What did you get done, what's left, and is anything blocking you?"></textarea>
+            <p class="late hours-error" hidden>Enter your actual hours before submitting.</p>
+            <button class="small" onclick="submitUpdate(this)">Submit</button>
+          </div>
+        </details>
+      </div>`);
+  }
+}
+
+function minuteOptions(selected) {
+  var html = '';
+  var choices = [0, 15, 30, 45];
+  for (var m = 0; m < choices.length; m++) {
+    var text = choices[m] === 0 ? '00' : String(choices[m]);
+    html += `<option value="${choices[m]}"${choices[m] === selected ? ' selected' : ''}>${text}</option>`;
+  }
+  return html;
+}
+
+showMyTasks();
+
+
 // ----- Dragging cards on the board -----
 
 var draggedCard = null;

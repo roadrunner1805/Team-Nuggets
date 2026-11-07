@@ -62,6 +62,11 @@ table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd; font-size: 14px; }
 th { font-size: 12px; color: #777; text-transform: uppercase; }
 
+/* On small screens, wide tables scroll sideways inside their panel */
+@media (max-width: 600px) {
+  .panel > table { display: block; overflow-x: auto; }
+}
+
 /* Kanban board */
 .board { display: flex; gap: 10px; overflow-x: auto; }
 .col {
@@ -195,7 +200,98 @@ html.dark .col.drag-over { background: #2e2b25; }
 .panel-tools { display: flex; gap: 10px; align-items: center; min-width: 0; }
 .panel-tools input { width: 240px; min-width: 0; margin-top: 0; flex: 0 1 auto; }
 .panel-tools button { white-space: nowrap; }
+.panel-tools select { width: auto; margin-top: 0; }
 
 /* Two fields side by side in the small login-style boxes */
 .login .row { gap: 10px; flex-wrap: nowrap; }
 .login .row > div { min-width: 0; }
+
+/* Previous / Next buttons under tables with more than 5 rows */
+.pager { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 10px; }
+.pager button { margin-top: 0; }
+.pager button:disabled { opacity: 0.4; cursor: default; }
+
+/* Progress bars for projects and tasks */
+.bar { height: 8px; background: #e6e2d8; border-radius: 4px; overflow: hidden; margin: 6px 0 2px; min-width: 80px; }
+.bar div { height: 100%; background: #4fbb7c; }
+html.dark .bar { background: #3a3833; }
+td small.sub { display: block; font-size: 12px; }
+.total-row td { font-weight: bold; }
+textarea.reason { min-height: 50px; margin-bottom: 4px; }
+.reason-error { font-size: 12px; margin: 0; }
+td details form { min-width: 180px; }
+
+/* Manage user controls inside an account row */
+/* Fixed column widths so opening the controls wraps them onto a second line instead of moving the columns */
+#acctTable { table-layout: fixed; }
+#acctTable th:nth-child(1) { width: 18%; }
+#acctTable th:nth-child(2) { width: 17%; }
+#acctTable th:nth-child(3) { width: 21%; }
+#acctTable th:nth-child(4) { width: 10%; }
+#acctTable th:nth-child(5) { width: 34%; }
+#acctTable td:nth-child(3) { overflow-wrap: anywhere; }
+.manage-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 30px; }
+.manage-cell select { width: auto; margin-top: 0; padding: 3px 6px; font-size: 12px; }
+.manage-cell button.small { margin-top: 0; }
+.manage-cell .done-msg br { display: none; }
+
+/* Director's Active work: one board per project */
+.view-switch button { margin-top: 0; }
+.project-board { border-top: 1px solid #ddd; padding-top: 10px; margin-top: 14px; }
+.project-board:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+.project-board h3 { font-size: 15px; margin: 0 0 4px; }
+.project-board > .bar { max-width: 300px; }
+.project-board > small.sub { display: block; margin-bottom: 8px; font-size: 12px; }
+html.dark .project-board { border-color: #444; }
+.project-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.project-nav button { margin-top: 0; }
+.project-nav select { width: auto; margin-top: 0; }
+.project-info { display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 6px; }
+.project-info div { display: flex; flex-direction: column; }
+.project-info .sub { font-size: 11px; text-transform: uppercase; color: #777; }
+.project-info b { font-size: 15px; }
+
+/* "Manage user" row under an account */
+.detail-row td { background: #faf7f0; }
+html.dark .detail-row td { background: #2a2925; }
+.manage-panel { display: flex; flex-direction: column; gap: 8px; padding: 4px 0; }
+.manage-panel label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; }
+
+/* Temp Password: [box] Copy */
+.temp-password { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: bold; color: #2e8b57; flex-wrap: wrap; }
+.temp-password input { width: 14ch; margin: 0; padding: 3px 6px; font-family: monospace; font-size: 13px; }
+.temp-password button.small { margin-top: 0; }
+html.dark .temp-password { color: #4fbb7c; }
+
+/* X button to remove a forgot password request */
+.reset-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.remove-btn { background: none; color: #999; font-size: 20px; line-height: 1; padding: 2px 8px; margin: 0; }
+.remove-btn:hover { color: #e2645f; }
+
+/* Approval queue: the user's note and Approve / Deny under each request */
+tr.sub-row td { background: #faf7f0; padding-top: 6px; }
+html.dark tr.sub-row td { background: #2a2925; }
+.request-note { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.request-note p { margin: 2px 0 0; font-size: 14px; }
+.request-note .sub { font-size: 11px; text-transform: uppercase; }
+.request-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; min-width: 160px; justify-content: flex-end; }
+.request-actions button.small { margin-top: 0; }
+.request-actions textarea.reason { width: 260px; }
+
+/* Director: editing a project in the row under it */
+.edit-project .row { margin-bottom: 8px; }
+.edit-project button.small { margin-top: 0; }
+#projTable td button.small { margin-top: 0; }
+
+/* Equal columns so the table doesn't shift around */
+#projTable { table-layout: fixed; }
+#projTable th, #projTable td { width: calc(100% / 7); overflow-wrap: anywhere; }
+#projTable tr.detail-row td { width: auto; }
+.edit-project .row > div { min-width: 0; }
+.edit-project input, .edit-project select { box-sizing: border-box; max-width: 100%; }
+
+/* Overdue projects get a light red row and a red edge on the left */
+tr.overdue-row td { background: #fdf0ef; }
+tr.overdue-row td:first-child { box-shadow: inset 3px 0 #e2645f; }
+html.dark tr.overdue-row td { background: #3a2826; }
+#npError, .edit-error { font-size: 12px; margin: 4px 0 0; }

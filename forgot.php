@@ -1,9 +1,51 @@
 <?php
 $pageTitle = 'Forgot password';
 $showNav = false;
-include 'header.php';
 
-$sent = $_SERVER['REQUEST_METHOD'] === 'POST';
+$sent = false;
+$error = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  $firstName = trim($_POST['fname'] ?? '');
+  $lastName = trim($_POST['lname'] ?? '');
+  $email = trim($_POST['email'] ?? '');
+
+  // ex_database/data.js decides whether to check the example data or the real database
+  include 'ex_database/example_data.php';
+
+  if ($useExampleData) {
+    $user = exampleUserByEmail($email);
+    $sent = $user !== null && $user['first_name'] === $firstName && $user['last_name'] === $lastName;
+  } else {
+    include 'connection.inc';
+  }
+
+  if (!$useExampleData && $mysqli) {
+    $stmt = $mysqli->prepare(
+      'SELECT user_id FROM user_account
+       WHERE first_name = ? AND last_name = ? AND email = ?
+       LIMIT 1'
+    );
+
+    if ($stmt) {
+      $stmt->bind_param('sss', $firstName, $lastName, $email);
+      $stmt->execute();
+      $stmt->store_result();
+
+      // Only checks that the account exists. Nothing is saved.
+      $sent = $stmt->num_rows === 1;
+      $stmt->close();
+    }
+
+    $mysqli->close();
+  }
+
+  if (!$sent) {
+    $error = 'no account found';
+  }
+}
+
+include 'header.php';
 ?>
 
 <div class="panel login">
@@ -11,9 +53,12 @@ $sent = $_SERVER['REQUEST_METHOD'] === 'POST';
   <p class="sub">An administrator will reset your password.</p>
 
   <?php if ($sent): ?>
-  <p>Thanks, <?= htmlspecialchars($_POST['fname'] ?? '') ?>. Your reset request was sent to an administrator.</p>
+  <p>Thanks, <?= htmlspecialchars($firstName, ENT_QUOTES, 'UTF-8') ?>. Your reset request was sent to an administrator.</p>
   <a href="index.php">Back to sign in</a>
   <?php else: ?>
+  <?php if ($error !== ''): ?>
+  <p role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+  <?php endif; ?>
   <form action="forgot.php" method="post">
     <div class="row">
       <div>

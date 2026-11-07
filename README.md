@@ -30,4 +30,43 @@ Made all the buttons work. Nothing is saved yet, so reloading the page resets it
   - Add a new user now has separate First name and Last name. Related fields sit side by side (First | Last name, Email | Temporary password, Role | Reports to), and First | Last name on Forgot password too. Role and Reports to are required and start on "Select".
   - Pages always load the latest style.css.
   - All due dates are required. Overdue is checked against today's date on the viewer's computer, and a task or project is overdue the day after its deadline.
-  - Each page's JavaScript is in js/.
+  - Each page's JavaScript is in scripts/.
+
+- Nov 7, 2026
+Merged in Jaedon's changes while keeping the original layout.
+  - All pages
+    - Tables show 5 rows at a time with < Page 1 of X > under them, shown even when there's only one page.
+    - All example data is in one folder, ex_database/. The first setting in ex_database/data.js turns it on or off:
+      - var useExampleData = true; every page (sign in, Quick Test logins, Forgot password, Admin, Director, Manager, User) uses the example data. MySQL isn't needed.
+      - var useExampleData = false; no example data is used, and the Quick Test logins are hidden (and won't work). Pages use the real database, and its login is kept on the server outside the GitHub folder, in nuggets_data/connection.inc next to this project folder (that file sets $mysqli = mysqli_connect(...)). If the file isn't there, pages show no data and sign-in says the database isn't connected. The boards, approval queue and team lists stay empty until they're connected to the database.
+      - connection.inc in this folder no longer has a database login; it only loads nuggets_data/connection.inc.
+    - The example data is JavaScript (data.js), and the PHP pages read the same file through ex_database/example_data.php, so both always match. data.js is the only place with example data: 16 accounts, 7 projects, 25 tasks, approval requests, issues and archive records, enough that every table has more than 5 rows.
+    - Dark mode is in scripts/theme.js and paging is in scripts/pager.js. No page has inline script blocks.
+  - Admin
+    - Built-in admin account that always works, whether the example data is on or off and even with no database: sign in as admin@nuggets.test (ask the team for the password). It opens the Admin page. Only the password's hash is stored, in handler.php.
+    - All accounts shows Name | Role | Email | Status, newest accounts first, with a Role filter and a search box (name, role or email).
+    - Create account (button right of the search) asks for first name, last name, role and Reports to (required). The four roles (User, Manager, Director, System Admin) and the Role filter are always there, even with no data. Reports to always has Admin, then any active Managers and Directors. The email and temp password are made automatically: first letter of the first name + first 4 letters of the last name @nuggets.test, adding 2, 3... if taken (John Doe = jdoe@nuggets.test, Jane Doe = jdoe2@nuggets.test). admin@nuggets.test is never given out, so a name that would make it starts at admin2@nuggets.test. There are no usernames.
+    - Manage user opens a row under the account with its name, email, role and Reports to, plus Account status, Reset password, Save and Cancel. Columns don't move.
+    - Temp passwords show as "Temp Password:" in a box with a Copy button.
+    - Forgot password resets lists accounts that asked for a reset, with an X to remove a request.
+    - Restore in Archive and recovery asks "Restore?" Yes / No first.
+  - Director
+    - Project completion rate and Milestones on time (with early warnings) side by side, worked out from the database.
+    - Projects: Project Name | Manager | Behind | Tasks completed (progress bar) | Deadline | Status | Edit, all columns the same width. Manager and Status dropdowns plus a search box filter it.
+    - Edit opens a row under the project to change its name, manager, deadline and status. Deadlines can only be changed there. Overdue projects get a light red row.
+    - A project can't be named "All Projects".
+    - Active work starts on All projects; < > and the dropdown step through each project after it, showing its manager, due date, status and a progress bar.
+  - Manager
+    - Order: Tasks on time, Approval queue, Delays and bottlenecks, Time to resolution, Weekly status, My team, Projects, Project board. Dates show the year.
+    - Approval queue shows the user's note on a row below each request with Approve and Deny. Deny asks for a reason.
+    - Delays and bottlenecks lists open tasks that are overdue, due within 3 days, or have an open issue (from the task, task_assignment and issue tables).
+    - Weekly status shows each person's tasks completed this week, due this week and overdue, plus a Whole team total.
+    - Projects shows a progress bar per project and a Send back option that asks for a new due date.
+    - Project board: drag and drop cards between columns, and each card has Edit and Send back (new due date, stays with the same person). Like the Director's Active work, it starts on All projects and < > or the dropdown step through each project.
+  - User
+    - The board shows the signed-in user's tasks. The status note box has a short hint inside it.
+  - Database (00_full_database.sql)
+    - Added a forgot column to user_account and removed username.
+    - Only the tables and the lookup values the app needs (roles, statuses, time zones). It has no example records; those are only in ex_database/data.js.
+  - Removed manageuser.php and create_user.php (their work happens on the Admin page now) and project_core.sql.
+  - Added resolution.php from Jaedon's files, a standalone Time to resolution page. No page links to it yet.

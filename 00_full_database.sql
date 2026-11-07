@@ -70,13 +70,12 @@ CREATE TABLE user_account (
     first_name           VARCHAR(60) NOT NULL,
     last_name            VARCHAR(60) NOT NULL,
     email                VARCHAR(254) NOT NULL,
-    username             VARCHAR(50) NOT NULL,
     password_hash        VARCHAR(255) NOT NULL,
     account_status       VARCHAR(20) NOT NULL DEFAULT 'Active',
+    forgot               BOOLEAN NOT NULL DEFAULT FALSE,
     created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT uq_user_email UNIQUE (email),
-    CONSTRAINT uq_user_username UNIQUE (username),
     CONSTRAINT chk_user_account_status CHECK (
         account_status IN ('Active', 'Inactive', 'Locked')
     ),
@@ -407,13 +406,10 @@ CREATE TABLE archive_record (
     INDEX idx_archive_restored (restored_date)
 ) ENGINE = InnoDB;
 -- =========================================================
--- SAMPLE DATA
+-- LOOKUP DATA
 -- =========================================================
 
--- Fictional development/test data for capstone_pm.
--- The password_hash values below use a PHP password_hash()/password_verify()-compatible
--- bcrypt format. They are fictional development-only hashes, not real credentials.
--- Replace every sample password hash with fresh password_hash() output before deployment.
+-- Lookup values the app needs: roles, statuses and time zones.
 
 USE capstone_pm;
 
@@ -423,7 +419,7 @@ INSERT INTO role
     (role_id, role_name, access_level, role_description, dashboard_page)
 VALUES
     (1, 'User', 1, 'Works on assigned projects, tasks, and KPIs.', '/dashboard/user.php'),
-    (2, 'Level One Manager', 2, 'Creates assignments and manages owned projects and teams.', '/dashboard/manager.php'),
+    (2, 'Manager', 2, 'Creates assignments and manages owned projects and teams.', '/dashboard/manager.php'),
     (3, 'Director', 3, 'Defines projects and views progress across projects.', '/dashboard/director.php'),
     (4, 'System Admin', 4, 'Administers users, access, and archive recovery.', '/dashboard/admin.php');
 
@@ -445,156 +441,9 @@ VALUES
     (5, 'GB', 'Europe/London'),
     (6, 'AU', 'Australia/Sydney');
 
-INSERT INTO user_account
-    (user_id, role_id, manager_id, created_by, country_timezone_id, first_name, last_name, email,
-     username, password_hash, account_status)
-VALUES
-    (1, 4, NULL, NULL, 1, 'Bo', 'Nix', 'bo.nix@example.test',
-     'bnix.admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'Active');
-
-INSERT INTO user_account
-    (user_id, role_id, manager_id, created_by, country_timezone_id, first_name, last_name, email,
-     username, password_hash, account_status)
-VALUES
-    (2, 3, 1, 1, 1, 'Courtland', 'Sutton', 'courtland.sutton@example.test',
-     'csutton.director', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'Active'),
-    (3, 2, 2, 1, 1, 'Pat', 'Surtain II', 'pat.surtain@example.test',
-     'psurtain.manager', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'Active'),
-    (4, 2, 2, 1, 1, 'Garett', 'Bolles', 'garett.bolles@example.test',
-     'gbolles.manager', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'Active'),
-    (5, 1, 3, 1, 1, 'Nik', 'Bonitto', 'nik.bonitto@example.test',
-     'nbonitto.user', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'Active'),
-    (6, 1, 3, 1, 1, 'Marvin', 'Mims Jr.', 'marvin.mims@example.test',
-     'mmims.user', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'Active'),
-    (7, 1, 4, 1, 1, 'Quinn', 'Meinerz', 'quinn.meinerz@example.test',
-     'qmeinerz.user', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'Active'),
-    (8, 1, 4, 1, 1, 'Zach', 'Allen', 'zach.allen@example.test',
-     'zallen.user', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'Locked'),
-    (9, 2, 2, 1, 1, 'Alex', 'Singleton', 'alex.singleton@example.test',
-     'asingleton.manager', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'Active'),
-    (10, 4, NULL, NULL, 1, 'John', 'Doe', 'johndoe@email.com',
-     'johndoe.admin', '$2y$10$L1LC9JvC09ss8XCTbjPVAOgB372eWnO6iGr6RPG7JrjrUliqJvkV6', 'Active');
-
-
-
-INSERT INTO project
-    (project_id, project_owner_id, status_id, project_name, project_description,
-     start_date, due_date, completion_date, created_date, is_archived)
-VALUES
-    (1, 3, 2, 'Customer Portal Refresh', 'Modernize the customer self-service portal.',
-     '2026-08-15', '2026-11-30', NULL, '2026-08-01 09:00:00', FALSE),
-    (2, 4, 1, 'Regional Reporting Rollout', 'Standardize reporting dashboards for three regions.',
-     '2026-10-01', '2027-02-15', NULL, '2026-09-10 14:00:00', FALSE),
-    (3, 2, 5, 'Legacy Data Migration', 'Move approved historical records into the new platform.',
-     '2026-06-01', '2026-09-30', NULL, '2026-05-20 11:30:00', FALSE),
-    (4, 3, 4, 'Pilot Onboarding Study', 'Completed pilot retained for reference.',
-     '2026-01-10', '2026-03-31', '2026-03-28', '2026-01-05 08:00:00', TRUE);
-
-INSERT INTO task
-    (task_id, project_id, status_id, created_by, task_name, task_description,
-     status_description, start_date, due_date, completion_date, created_date, is_archived)
-VALUES
-    (1, 1, 3, 3, 'Approve interface wireframes', 'Review and approve final portal wireframes.',
-     'Approved after accessibility revisions.', '2026-08-18', '2026-08-28', '2026-08-27', '2026-08-16 10:00:00', FALSE),
-    (2, 1, 2, 3, 'Build account dashboard', 'Implement the authenticated account dashboard.',
-     'Core widgets are in testing.', '2026-09-01', '2026-10-10', NULL, '2026-08-29 09:30:00', FALSE),
-    (3, 1, 1, 3, 'Run security review', 'Review access controls and input handling.',
-     'Waiting for dashboard feature completion.', NULL, '2026-10-25', NULL, '2026-09-05 15:00:00', FALSE),
-    (4, 2, 1, 4, 'Define regional metrics', 'Agree on the initial cross-region KPI set.',
-     'Kickoff is scheduled.', '2026-10-01', '2026-10-15', NULL, '2026-09-12 08:30:00', FALSE),
-    (5, 2, 1, 4, 'Configure director dashboard', 'Configure views for unscheduled, late, and completed work.',
-     'Not yet scheduled.', NULL, NULL, NULL, '2026-09-13 13:00:00', FALSE),
-    (6, 3, 5, 2, 'Validate migrated accounts', 'Compare migrated account totals against the source.',
-     'Paused pending source-data clarification.', '2026-07-15', '2026-09-15', NULL, '2026-07-10 12:00:00', FALSE),
-    (7, 4, 4, 3, 'Collect pilot feedback', 'Summarize pilot feedback for later reference.',
-     'Archived with the pilot project.', '2026-03-01', '2026-03-20', '2026-03-18', '2026-02-25 10:00:00', TRUE);
-
-INSERT INTO project_assignment
-    (project_assignment_id, project_id, user_id, assigned_by, assigned_date, project_access_level)
-VALUES
-    (1, 1, 3, 2, '2026-08-01 09:15:00', 'Manage'),
-    (2, 1, 5, 3, '2026-08-16 09:00:00', 'Member'),
-    (3, 1, 6, 3, '2026-08-16 09:05:00', 'Member'),
-    (4, 2, 4, 2, '2026-09-10 14:15:00', 'Manage'),
-    (5, 2, 7, 4, '2026-09-12 09:00:00', 'Member'),
-    (6, 3, 2, 1, '2026-05-20 11:45:00', 'Manage'),
-    (7, 4, 3, 2, '2026-01-05 08:15:00', 'Manage');
-
-INSERT INTO task_assignment
-    (task_assignment_id, task_id, assigned_to, assigned_by, assigned_date, delegation_note)
-VALUES
-    (1, 1, 5, 3, '2026-08-18 08:00:00', 'Coordinate the final design review.'),
-    (2, 2, 5, 3, '2026-09-01 09:00:00', 'Lead dashboard implementation.'),
-    (3, 2, 6, 3, '2026-09-02 10:00:00', 'Delegated testing and data validation work.'),
-    (4, 3, 6, 3, '2026-09-05 15:15:00', 'Begin after feature freeze.'),
-    (5, 4, 7, 4, '2026-09-12 09:15:00', 'Draft the initial metric catalog.'),
-    (6, 6, 5, 2, '2026-07-15 08:00:00', 'Support account reconciliation.'),
-    (7, 7, 6, 3, '2026-03-01 08:30:00', 'Prepare feedback summary.');
-
-INSERT INTO status_change_request
-    (request_id, project_id, task_id, requested_by, reviewed_by, requested_status_id,
-     request_note, approval_status, request_date, review_date)
-VALUES
-    (1, NULL, 1, 5, 3, 3, 'Wireframes approved and files attached.', 'Approved',
-     '2026-08-27 15:00:00', '2026-08-27 16:00:00'),
-    (2, NULL, 2, 5, NULL, 3, 'Dashboard feature work is ready for manager review.', 'Pending',
-     '2026-09-20 17:10:00', NULL),
-    (3, 3, NULL, 2, 1, 5, 'Suspend until the source-data issue is resolved.', 'Approved',
-     '2026-09-16 09:00:00', '2026-09-16 10:30:00'),
-    (4, NULL, 6, 5, 2, 3, 'Validation cannot finish while the project is suspended.', 'Rejected',
-     '2026-09-17 11:00:00', '2026-09-17 14:00:00');
-
-INSERT INTO notification
-    (notification_id, recipient_id, project_id, task_id, notification_type,
-     notification_message, notification_date, is_read)
-VALUES
-    (1, 3, 1, 1, 'Task Completed', 'Nik Bonitto completed Approve interface wireframes.', '2026-08-27 15:01:00', TRUE),
-    (2, 3, 1, 2, 'Status Request', 'A completion request is waiting for your review.', '2026-09-20 17:11:00', FALSE),
-    (3, 5, 1, 2, 'Assignment', 'You were assigned to Build account dashboard.', '2026-09-01 09:01:00', TRUE),
-    (4, 7, 2, 4, 'Assignment', 'You were assigned to Define regional metrics.', '2026-09-12 09:16:00', FALSE),
-    (5, 1, NULL, NULL, 'System', 'A locked user account requires administrator review.', '2026-09-21 08:00:00', FALSE);
-
-INSERT INTO issue
-    (issue_id, project_id, task_id, reported_by, assigned_to, issue_type,
-     issue_name, issue_description, priority, issue_status, start_time, completion_time)
-VALUES
-    (1, 1, 2, 5, 6, 'Bug', 'Dashboard totals do not refresh',
-     'Summary totals remain unchanged after a task status update.',
-     'High', 'Resolved', '2026-09-15 08:00:00', '2026-09-15 18:00:00'),
-    (2, 1, 2, 6, 5, 'Issue', 'Incorrect timezone on activity log',
-     'Activity timestamps display in UTC instead of the user selected timezone.',
-     'Medium', 'Resolved', '2026-09-16 09:00:00', '2026-09-17 11:00:00'),
-    (3, 1, 3, 5, 6, 'Blocker', 'Security scan cannot start',
-     'The security review is blocked until the test environment is available.',
-     'Critical', 'Resolved', '2026-09-18 07:00:00', '2026-09-19 03:00:00'),
-    (4, 1, 2, 6, 5, 'Bug', 'Kanban card order resets',
-     'The selected card order resets after the board is refreshed.',
-     'Medium', 'In Progress', '2026-09-21 10:00:00', NULL);
-
-INSERT INTO kpi
-    (kpi_id, project_id, task_id, assigned_user_id, assigned_by, approved_by,
-     kpi_name, kpi_description, target_value, current_value, measurement_unit,
-     target_direction, approval_status, due_date, assigned_date, approved_date)
-VALUES
-    (1, 1, NULL, 5, 9, NULL, 'Project Completion Rate',
-     'Measures the percentage of projects completed on time and within scope. Indicates overall success in delivering results.',
-     90.00, 75.00, 'Percent', 'Higher', 'Pending', '2026-11-30', '2026-10-04 10:00:00', NULL),
-    (2, 1, NULL, 6, 9, NULL, 'Task / Milestone Completion',
-     'Tracks the percentage of tasks or milestones completed within scheduled deadlines and helps identify bottlenecks or delays early.',
-     90.00, 67.00, 'Percent', 'Higher', 'Pending', '2026-11-30', '2026-10-04 10:05:00', NULL),
-    (3, 1, NULL, 5, 9, NULL, 'Time to Resolution',
-     'Measures the average time taken to resolve issues, bugs, or blockers logged in the tool.',
-     24.00, 18.67, 'Hours', 'Lower', 'Pending', '2026-11-30', '2026-10-04 10:10:00', NULL),
-    (4, 1, NULL, 6, 9, NULL, 'Planned vs. Actual Hours',
-     'Compares estimated effort to actual logged hours, highlighting accuracy in planning and forecasting.',
-     200.00, 215.00, 'Hours', 'Exact', 'Pending', '2026-11-30', '2026-10-04 10:15:00', NULL);
-
-INSERT INTO archive_record
-    (archive_id, project_id, task_id, archived_by, archive_reason, archived_date, restored_date)
-VALUES
-    (1, 4, NULL, 1, 'Pilot finished; retained for reference and recovery.', '2026-04-02 10:00:00', NULL),
-    (2, NULL, 7, 1, 'Task archived with its completed pilot project.', '2026-04-02 10:05:00', NULL),
-    (3, NULL, 3, 1, 'Archived in error during testing.', '2026-09-01 12:00:00', '2026-09-01 12:20:00');
+-- No example records here. The example users, projects, tasks, requests, issues and archive
+-- records live in ex_database/data.js (turn them on with var useExampleData = true;).
+-- Add real records to these tables when the site is connected to a proper database.
 
 COMMIT;
 

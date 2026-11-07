@@ -9,14 +9,7 @@ $showNav = $showNav ?? true;
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= htmlspecialchars($pageTitle) ?></title>
   <link rel="stylesheet" href="style.css?v=<?= filemtime(__DIR__ . '/style.css') ?>">
-  <script>
-    // Dark mode: remember the choice across pages
-    if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
-    function toggleDark() {
-      var on = document.documentElement.classList.toggle('dark');
-      localStorage.setItem('theme', on ? 'dark' : 'light');
-    }
-  </script>
+  <script src="scripts/theme.js?v=<?= filemtime(__DIR__ . '/scripts/theme.js') ?>"></script>
 </head>
 <body>
 

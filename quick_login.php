@@ -3,7 +3,7 @@ session_start();
 
 $routes = [
     1 => ['page' => 'UserMenu.php', 'role' => 'User'],
-    2 => ['page' => 'ManagerMenu.php', 'role' => 'Level One Manager'],
+    2 => ['page' => 'ManagerMenu.php', 'role' => 'Manager'],
     3 => ['page' => 'DirectorMenu.php', 'role' => 'Director'],
     4 => ['page' => 'AdminMenu.php', 'role' => 'System Admin'],
 ];
@@ -14,28 +14,23 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($routes[$roleId])) {
     exit;
 }
 
-include 'connection.inc';
+// Quick Test logins only work while the example data is on (ex_database/data.js)
+include 'ex_database/example_data.php';
 
-$stmt = $mysqli->prepare(
-    "SELECT email, first_name, last_name
-     FROM user_account
-     WHERE role_id = ? AND account_status = 'Active'
-     ORDER BY user_id
-     LIMIT 1"
-);
-$stmt->bind_param('i', $roleId);
-$stmt->execute();
-$stmt->bind_result($email, $firstName, $lastName);
-
-if (!$stmt->fetch()) {
-    $stmt->close();
-    $mysqli->close();
-    header('Location: index.php?error=quick_login');
+if (!$useExampleData) {
+    header('Location: index.php');
     exit;
 }
 
-$stmt->close();
-$mysqli->close();
+$user = exampleFirstUserWithRole($roleId);
+if ($user === null) {
+    header('Location: index.php?error=quick_login');
+    exit;
+}
+$email = $user['email'];
+$firstName = $user['first_name'];
+$lastName = $user['last_name'];
+
 session_regenerate_id(true);
 
 $_SESSION['authorized'] = true;
