@@ -85,7 +85,8 @@ foreach ($projectRows as $project) {
       && ($project['due_date'] === null || $project['completion_date'] <= $project['due_date'])) {
     $projectOnTime++;
   }
-  if ((int)$project['behind_tasks'] > 0) {
+  // Suspended projects are on pause, so they don't raise a warning even if tasks are late
+  if ((int)$project['behind_tasks'] > 0 && $project['status_name'] !== 'Suspended') {
     $earlyWarnings[] = $project['project_name'] . ' has ' . $project['behind_tasks'] . ' overdue task(s).';
   }
 }

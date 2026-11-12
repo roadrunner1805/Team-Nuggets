@@ -87,6 +87,7 @@ function toggleNewUser() {
   if (form.hidden === true) {
     form.hidden = false;
     button.textContent = 'Close';
+    resetLoginPreview();
   } else {
     form.hidden = true;
     button.textContent = 'Create account';
@@ -122,6 +123,51 @@ function isEmailTaken(email) {
   return false;
 }
 
+// The email this name would get: add 2, 3, 4... until no one else on the list has it.
+// Returns '' when the name has too few letters to make one.
+function emailFor(firstName, lastName) {
+  var baseName = loginNameFor(firstName, lastName);
+  if (baseName.length < 2) {
+    return '';
+  }
+
+  var email = baseName + '@' + emailDomain;
+  var number = 2;
+  while (isEmailTaken(email)) {
+    email = baseName + number + '@' + emailDomain;
+    number = number + 1;
+  }
+  return email;
+}
+
+// ----- Login details shown in the form while typing -----
+
+function showLoginPreview() {
+  var firstName = document.getElementById('nuFirst').value.trim();
+  var lastName = document.getElementById('nuLast').value.trim();
+  var box = document.getElementById('nuEmail');
+
+  var email = emailFor(firstName, lastName);
+  if (email === '') {
+    box.textContent = firstName === '' && lastName === '' ? 'Type a first and last name' : 'Needs letters (A to Z) in the first and last name';
+    box.className = 'sub';
+  } else {
+    box.textContent = email;
+    box.className = '';
+  }
+}
+
+function newPreviewPassword() {
+  document.getElementById('nuPassword').value = makeTempPassword();
+  var copyButton = document.querySelector('#nuForm .temp-password button');
+  copyButton.textContent = 'Copy';
+}
+
+function resetLoginPreview() {
+  newPreviewPassword();
+  showLoginPreview();
+}
+
 function createAccount(event) {
   event.preventDefault();
 
@@ -132,22 +178,16 @@ function createAccount(event) {
   var role = roleSelect.options[roleSelect.selectedIndex].text;
   var error = document.getElementById('nuError');
 
-  var baseName = loginNameFor(firstName, lastName);
-  if (baseName.length < 2) {
+  var email = emailFor(firstName, lastName);
+  if (email === '') {
     error.textContent = 'The first and last name need letters (A to Z) to make the email address.';
     error.hidden = false;
     return;
   }
   error.hidden = true;
 
-  // Add 2, 3, 4... until no one else on the list has that email
-  var email = baseName + '@' + emailDomain;
-  var number = 2;
-  while (isEmailTaken(email)) {
-    email = baseName + number + '@' + emailDomain;
-    number = number + 1;
-  }
-  var password = makeTempPassword();
+  // The password shown in the form is the one the account gets
+  var password = document.getElementById('nuPassword').value || makeTempPassword();
   var name = firstName + ' ' + lastName;
 
   // Newest accounts go at the top, under the heading

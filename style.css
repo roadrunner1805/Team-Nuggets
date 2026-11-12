@@ -295,3 +295,25 @@ tr.overdue-row td { background: #fdf0ef; }
 tr.overdue-row td:first-child { box-shadow: inset 3px 0 #e2645f; }
 html.dark tr.overdue-row td { background: #3a2826; }
 #npError, .edit-error { font-size: 12px; margin: 4px 0 0; }
+
+/* Admin: generated email and password shown in the Create account form */
+.login-preview { margin-top: 12px; padding: 10px 12px; border: 1px dashed #ccc; border-radius: 6px; }
+.login-preview h3 { margin: 0 0 6px; font-size: 14px; }
+.login-preview p { margin: 2px 0 8px; }
+.login-preview code { font-size: 14px; user-select: all; }
+html.dark .login-preview { border-color: #555; }
+
+/* Suspended work is shown in grey, even when it is past its deadline */
+.col.suspended h3 { border-color: #999; }
+tr.suspended-row td { background: #f1f1f1; color: #888; }
+tr.suspended-row td:first-child { box-shadow: inset 3px 0 #999; }
+tr.suspended-row .bar div { background: #aaa; }
+html.dark tr.suspended-row td { background: #2f2f2f; color: #999; }
+
+/* Manager: links between Team overview and My team in the header */
+.page-nav { display: flex; gap: 14px; margin-right: auto; margin-left: 20px; font-size: 14px; }
+.page-nav a { text-decoration: none; }
+.page-nav a[aria-current="page"] { font-weight: bold; text-decoration: underline; }
+
+/* Task type shown on a board card */
+.card-meta .type-tag { font-weight: bold; }

@@ -272,7 +272,7 @@ function searchProjects() {
 }
 
 
-// ----- Overdue projects -----
+// ----- Overdue and suspended projects -----
 // The completion rates are worked out from the database when the page loads.
 
 function getToday() {
@@ -304,13 +304,17 @@ function showOverdue() {
     var deadline = row.cells[4].dataset.due;
     var status = row.cells[5].textContent;
 
+    // Suspended projects are greyed out, even when they're past their deadline
+    var suspended = status === 'Suspended';
+
     var deadlinePassed = false;
-    if (deadline !== '' && deadline < today && status !== 'Completed') {
+    if (deadline !== '' && deadline < today && status !== 'Completed' && suspended === false) {
       deadlinePassed = true;
     }
 
     // Overdue projects get a light red row
     row.classList.toggle('overdue-row', deadlinePassed);
+    row.classList.toggle('suspended-row', suspended);
   }
 }
 

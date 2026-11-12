@@ -113,18 +113,18 @@ include 'header.php';
       </div>
     </div>
 
-    <form id="nuForm" class="new-project" onsubmit="createAccount(event)" hidden>
+    <form id="nuForm" class="new-project" onsubmit="createAccount(event)" onreset="setTimeout(resetLoginPreview)" hidden>
       <h3>Create account</h3>
-      <p class="sub">The email and temporary password are made automatically. The email is the first letter of the first name and the first 4 letters of the last name, plus a number if that email is taken.</p>
+      <p class="sub">The email and temporary password are made automatically and shown below before you create the account. The email is the first letter of the first name and the first 4 letters of the last name, plus a number if that email is taken.</p>
 
       <div class="row">
         <div>
           <label>First name <span class="req">*</span></label>
-          <input type="text" id="nuFirst" name="first_name" maxlength="60" required>
+          <input type="text" id="nuFirst" name="first_name" maxlength="60" required oninput="showLoginPreview()">
         </div>
         <div>
           <label>Last name <span class="req">*</span></label>
-          <input type="text" id="nuLast" name="last_name" maxlength="60" required>
+          <input type="text" id="nuLast" name="last_name" maxlength="60" required oninput="showLoginPreview()">
         </div>
       </div>
 
@@ -148,6 +148,18 @@ include 'header.php';
             <?php endforeach; ?>
           </select>
         </div>
+      </div>
+
+      <div class="login-preview" aria-live="polite">
+        <h3>Login details</h3>
+        <label>Email</label>
+        <p><code id="nuEmail" class="sub">Type a first and last name</code></p>
+        <label>Temporary password</label>
+        <span class="temp-password">
+          <input type="text" id="nuPassword" readonly aria-label="Temporary password" onclick="this.select()">
+          <button type="button" class="gray small" onclick="copyPassword(this)">Copy</button>
+          <button type="button" class="gray small" onclick="newPreviewPassword()">New password</button>
+        </span>
       </div>
 
       <p id="nuError" class="late" hidden></p>

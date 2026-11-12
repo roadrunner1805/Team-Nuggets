@@ -6,19 +6,43 @@ $resolvedIssues = [];
 $openIssues = [];
 $issueRows = [];
 $resolutionLoadError = false;
-$averageResolutionDays = 0;
 $delayTasks = [];
 $delayLoadError = false;
 $taskRateOnTime = 0;
 $taskRateTotal = 0;
 $taskRateLoadError = false;
 
+// This week runs Monday to Sunday. The weekly status shows open tasks due by Sunday (or already
+// overdue) and open tasks with an unresolved issue.
+$weekStart = date('Y-m-d', strtotime('monday this week'));
+$weekEnd = date('Y-m-d', strtotime('sunday this week'));
+
+// "45 min", "10 h", "1 d 2 h" -- easier to read than fractions of a day
+function formatDuration($seconds)
+{
+  $minutes = (int)round(max(0, $seconds) / 60);
+  if ($minutes < 60) {
+    return max(1, $minutes) . ' min';
+  }
+  $hours = (int)round($minutes / 60);
+  if ($hours < 24) {
+    return $hours . ' h';
+  }
+  $days = intdiv($hours, 24);
+  $hours = $hours % 24;
+  // After a week the leftover hours don't matter much
+  if ($days >= 7) {
+    return $days . ' d';
+  }
+  return $days . ' d' . ($hours > 0 ? ' ' . $hours . ' h' : '');
+}
+
 // ex_database/data.js decides whether this page uses the example data or the real database
 include 'ex_database/example_data.php';
 
 if ($useExampleData) {
   $issueRows = exampleIssues();
-  $delayTasks = exampleDelays();
+  $delayTasks = exampleDelays($weekEnd);
 
   // Same rule as the query below: finished or paused tasks, tasks with no deadline, and tasks not past it
   foreach (exampleActiveTasks() as $task) {
@@ -48,7 +72,7 @@ if ($useExampleData) {
       $resolutionLoadError = true;
     }
 
-    $delayResult = $mysqli->query(
+    $delayStmt = $mysqli->prepare(
       'SELECT t.task_name, t.due_date, s.status_name,
               GROUP_CONCAT(DISTINCT CONCAT(u.first_name, " ", u.last_name)
                            ORDER BY u.last_name, u.first_name SEPARATOR ", ") AS assignees,
@@ -60,14 +84,18 @@ if ($useExampleData) {
        LEFT JOIN issue AS i ON i.task_id = t.task_id AND i.issue_status <> "Resolved"
        WHERE t.is_archived = FALSE
          AND s.status_name NOT IN ("Completed", "Archive", "Suspended")
-         AND (t.due_date <= DATE_ADD(CURDATE(), INTERVAL 3 DAY) OR i.issue_id IS NOT NULL)
+         AND (t.due_date <= ? OR i.issue_id IS NOT NULL)
        GROUP BY t.task_id, t.task_name, t.due_date, s.status_name
        ORDER BY t.due_date IS NULL, t.due_date'
     );
 
-    if ($delayResult) {
+    if ($delayStmt
+        && $delayStmt->bind_param('s', $weekEnd)
+        && $delayStmt->execute()
+        && ($delayResult = $delayStmt->get_result())) {
       $delayTasks = $delayResult->fetch_all(MYSQLI_ASSOC);
       $delayResult->free();
+      $delayStmt->close();
     } else {
       $delayLoadError = true;
     }
@@ -101,18 +129,16 @@ if ($useExampleData) {
   }
 }
 
-$totalResolutionSeconds = 0;
+$now = time();
 foreach ($issueRows as $issue) {
   if ($issue['issue_status'] === 'Resolved') {
-    $issue['resolution_seconds'] = max(0, strtotime($issue['completion_time']) - strtotime($issue['start_time']));
-    $totalResolutionSeconds += $issue['resolution_seconds'];
+    $issue['seconds'] = max(0, strtotime($issue['completion_time']) - strtotime($issue['start_time']));
     $resolvedIssues[] = $issue;
   } else {
+    // Open issues show how long they have been waiting so far
+    $issue['seconds'] = max(0, $now - strtotime($issue['start_time']));
     $openIssues[] = $issue;
   }
-}
-if ($resolvedIssues) {
-  $averageResolutionDays = $totalResolutionSeconds / count($resolvedIssues) / 86400;
 }
 
 $pageTitle = 'Team Overview';
@@ -139,6 +165,12 @@ include 'header.php';
       <textarea id="ntDesc" required></textarea>
 
       <div class="row">
+        <div>
+          <label>Type <span class="req">*</span></label>
+          <select id="ntType" required>
+            <option value="">Select a type</option>
+          </select>
+        </div>
         <div>
           <label>Project</label>
           <select id="ntProject"></select>
@@ -180,14 +212,15 @@ include 'header.php';
   </div>
 
   <div class="panel">
-    <h2>Delays and bottlenecks</h2>
+    <h2>Weekly status <span class="sub"><?= htmlspecialchars(date('M j', strtotime($weekStart)) . ' – ' . date('M j, Y', strtotime($weekEnd)), ENT_QUOTES, 'UTF-8') ?></span></h2>
+    <p class="sub">Delays and bottlenecks: open tasks that are overdue, due by Sunday, or held up by an open issue.</p>
     <table id="delayTable" class="paged">
       <thead><tr><th>Task</th><th>Assigned to</th><th>Deadline</th><th>Status</th><th>Issue</th></tr></thead>
       <tbody id="delays">
         <?php if ($delayLoadError): ?>
-          <tr><td colspan="5">Unable to load delays and bottlenecks.</td></tr>
+          <tr><td colspan="5">Unable to load the weekly status.</td></tr>
         <?php elseif (!$delayTasks): ?>
-          <tr><td colspan="5" class="sub">No delays right now.</td></tr>
+          <tr><td colspan="5" class="sub">No delays or bottlenecks this week.</td></tr>
         <?php else: ?>
           <?php foreach ($delayTasks as $task): ?>
             <?php
@@ -201,7 +234,7 @@ include 'header.php';
                 $reasonClass = 'late';
               } elseif ($daysUntilDue === 0) {
                 $reasons[] = 'Due today';
-              } elseif ($daysUntilDue !== null) {
+              } elseif ($daysUntilDue !== null && $task['due_date'] <= $weekEnd) {
                 $reasons[] = 'Due in ' . $daysUntilDue . ' day(s)';
               }
               if ($task['open_issues'] !== null) {
@@ -225,48 +258,34 @@ include 'header.php';
     <h2>Time to resolution</h2>
     <?php if ($resolutionLoadError): ?>
       <p role="alert">Unable to load issue resolution data.</p>
-    <?php elseif (!$resolvedIssues): ?>
-      <p class="rate">No data <span class="sub">no resolved issues yet</span></p>
-    <?php else: ?>
-      <p class="rate"><?= number_format($averageResolutionDays, 1) ?> days <span class="sub">average across <?= count($resolvedIssues) ?> resolved issue<?= count($resolvedIssues) === 1 ? '' : 's' ?></span></p>
     <?php endif; ?>
     <table id="resolutionTable" class="paged">
-      <tr><th>Issue</th><th>Type</th><th>Task</th><th>Logged</th><th>Resolved</th><th>Time</th></tr>
+      <thead><tr><th>Issue</th><th>Type</th><th>Task</th><th>Status</th><th>Logged</th><th>Resolved</th><th>Time</th></tr></thead>
+      <tbody>
       <?php if ($resolutionLoadError): ?>
-        <tr><td colspan="6">Unable to load issues.</td></tr>
+        <tr><td colspan="7">Unable to load issues.</td></tr>
       <?php elseif (!$resolvedIssues && !$openIssues): ?>
-        <tr><td colspan="6">No issues found.</td></tr>
+        <tr><td colspan="7" class="sub">No issues found.</td></tr>
       <?php else: ?>
-        <?php foreach (array_merge($resolvedIssues, $openIssues) as $issue): ?>
+        <?php // Open issues first, since those still need attention ?>
+        <?php foreach (array_merge($openIssues, $resolvedIssues) as $issue): ?>
+          <?php $isResolved = $issue['issue_status'] === 'Resolved'; ?>
           <tr>
             <td><?= htmlspecialchars($issue['issue_name'], ENT_QUOTES, 'UTF-8') ?></td>
             <td><?= htmlspecialchars($issue['issue_type'], ENT_QUOTES, 'UTF-8') ?></td>
             <td><?= htmlspecialchars($issue['task_name'] ?? 'No task', ENT_QUOTES, 'UTF-8') ?></td>
+            <td class="<?= $isResolved ? '' : 'soon' ?>"><?= htmlspecialchars($issue['issue_status'], ENT_QUOTES, 'UTF-8') ?></td>
             <td><?= htmlspecialchars(date('M j, Y', strtotime($issue['start_time'])), ENT_QUOTES, 'UTF-8') ?></td>
             <td><?= $issue['completion_time'] ? htmlspecialchars(date('M j, Y', strtotime($issue['completion_time'])), ENT_QUOTES, 'UTF-8') : '—' ?></td>
-            <td class="<?= $issue['issue_status'] === 'Resolved' ? '' : 'soon' ?>">
-              <?= $issue['issue_status'] === 'Resolved' ? number_format($issue['resolution_seconds'] / 86400, 1) . ' days' : htmlspecialchars($issue['issue_status'], ENT_QUOTES, 'UTF-8') ?>
+            <td class="<?= $isResolved ? '' : 'soon' ?>">
+              <?= $isResolved
+                ? htmlspecialchars(formatDuration($issue['seconds']), ENT_QUOTES, 'UTF-8')
+                : htmlspecialchars(formatDuration($issue['seconds']), ENT_QUOTES, 'UTF-8') . ' so far' ?>
             </td>
           </tr>
         <?php endforeach; ?>
       <?php endif; ?>
-    </table>
-  </div>
-
-  <div class="panel">
-    <h2>Weekly status <span class="sub" id="weekRange"></span></h2>
-    <table id="weeklyTable" class="paged">
-      <thead><tr><th>User</th><th>Completed this week</th><th>Due this week</th><th>Overdue</th></tr></thead>
-      <tbody id="weekly"></tbody>
-      <tfoot id="weeklyTotal"></tfoot>
-    </table>
-  </div>
-
-  <div class="panel">
-    <h2>My team</h2>
-    <table id="teamTable" class="paged">
-      <thead><tr><th>User</th><th>Open tasks</th></tr></thead>
-      <tbody id="team"></tbody>
+      </tbody>
     </table>
   </div>
 
