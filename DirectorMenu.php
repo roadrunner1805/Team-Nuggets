@@ -10,6 +10,8 @@ $projectOnTime = 0;
 $projectTotal = 0;
 $milestoneOnTime = 0;
 $milestoneTotal = 0;
+$openTasks = 0;
+$overdueTasks = 0;
 $earlyWarnings = [];
 
 // ex_database/data.js decides whether this page uses the example data or the real database
@@ -98,6 +100,12 @@ foreach ($milestoneRows as $task) {
       : ($task['due_date'] === null || $task['due_date'] >= date('Y-m-d') || in_array($task['status_name'], ['Archive', 'Suspended'], true))) {
     $milestoneOnTime++;
   }
+  if (!in_array($task['status_name'], ['Completed', 'Archive', 'Suspended'], true)) {
+    $openTasks++;
+    if ($task['due_date'] !== null && $task['due_date'] < date('Y-m-d')) {
+      $overdueTasks++;
+    }
+  }
 }
 
 $pageTitle = 'All Projects';
@@ -118,11 +126,12 @@ include 'header.php';
   </div>
 
   <div class="panel">
-    <h2>Milestones on time</h2>
+    <h2>Overview</h2>
     <?php if ($projectLoadError): ?>
       <p class="rate">Unable to load task data.</p>
     <?php else: ?>
-      <p class="rate"><?= $milestoneTotal > 0 ? round($milestoneOnTime / $milestoneTotal * 100) : 0 ?>% <span class="sub"><?= $milestoneOnTime ?> of <?= $milestoneTotal ?> tasks on time or on track</span></p>
+      <p class="rate"><?= $milestoneTotal > 0 ? round($milestoneOnTime / $milestoneTotal * 100) : 0 ?>% <span class="sub">of tasks on time or on track</span></p>
+      <p class="sub"><?= $projectTotal ?> projects · <?= $openTasks ?> open tasks · <?= $overdueTasks ?> overdue</p>
     <?php endif; ?>
     <h3 class="late">Early warnings</h3>
     <ul class="warnings">

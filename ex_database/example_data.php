@@ -194,7 +194,7 @@ function exampleProjects()
     return $rows;
 }
 
-// Every task that isn't archived (for "Milestones on time" and "Tasks on time")
+// Every task that isn't archived (for the Director Overview and "Tasks on time")
 function exampleActiveTasks()
 {
     global $exampleData;
