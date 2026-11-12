@@ -927,6 +927,7 @@ if (useExampleData) {
     tasks.push({
       name: task.name,
       description: task.description,
+      type: task.type || '',
       project: projectNames[task.project_id],
       user: task.assigned_to.length > 0 ? fullName(task.assigned_to[0]) : 'Unassigned',
       planned: task.planned_minutes,

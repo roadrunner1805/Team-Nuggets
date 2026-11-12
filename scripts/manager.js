@@ -72,28 +72,25 @@ function makeBar(percent) {
   return `<div class="bar"><div style="width: ${percent}%"></div></div>`;
 }
 
-// Monday to Sunday of this week, as YYYY-MM-DD
-function weekStart() {
-  return dateFromToday(-((today.getDay() + 6) % 7));
-}
-
-function weekEnd() {
-  return dateFromToday(6 - ((today.getDay() + 6) % 7));
-}
-
-
 // ----- Drawing the page -----
+
+// The kinds of task the "Type" dropdowns offer
+var taskTypes = ['Feature', 'Bug fix', 'Improvement', 'Research', 'Documentation', 'Testing', 'Meeting', 'Other'];
+
+function typeOptions(picked) {
+  var html = '';
+  for (var t = 0; t < taskTypes.length; t++) {
+    html += `<option${taskTypes[t] === picked ? ' selected' : ''}>${taskTypes[t]}</option>`;
+  }
+  return html;
+}
 
 function showEverything() {
   showApprovals();
-  showWeekly();
-  showTeam();
   showProjects();
   showBoard();
 
   // These tables are redrawn above, so show 5 rows a page again (staying on the same page)
-  refreshPage('weeklyTable');
-  refreshPage('teamTable');
   refreshPage('projectTable');
 }
 
@@ -136,84 +133,6 @@ function showApprovals() {
 
   document.getElementById('approvals').innerHTML = html;
   refreshPage('approvalTable');
-}
-
-function showWeekly() {
-  var start = weekStart();
-  var end = weekEnd();
-  var todayText = dateFromToday(0);
-
-  document.getElementById('weekRange').textContent = formatDate(start, false) + ' – ' + formatDate(end);
-
-  var html = '';
-  var totals = { done: 0, due: 0, overdue: 0 };
-
-  for (var p = 0; p < team.length; p++) {
-    var person = team[p];
-    var row = { done: 0, due: 0, overdue: 0 };
-
-    for (var i = 0; i < tasks.length; i++) {
-      var task = tasks[i];
-      if (task.user !== person) {
-        continue;
-      }
-
-      if (task.done !== '' && task.done >= start && task.done <= end) {
-        row.done = row.done + 1;
-      }
-      if (isClosed(task) === false && task.due >= start && task.due <= end) {
-        row.due = row.due + 1;
-      }
-      if (isClosed(task) === false && task.due < todayText) {
-        row.overdue = row.overdue + 1;
-      }
-    }
-
-    totals.done = totals.done + row.done;
-    totals.due = totals.due + row.due;
-    totals.overdue = totals.overdue + row.overdue;
-
-    html += `
-      <tr>
-        <td>${person} <span class="role">(User)</span></td>
-        <td>${row.done}</td>
-        <td>${row.due}</td>
-        <td class="${row.overdue > 0 ? 'late' : ''}">${row.overdue}</td>
-      </tr>`;
-  }
-
-  document.getElementById('weekly').innerHTML = html;
-
-  document.getElementById('weeklyTotal').innerHTML = `
-    <tr class="total-row">
-      <td>Whole team</td>
-      <td>${totals.done}</td>
-      <td>${totals.due}</td>
-      <td>${totals.overdue}</td>
-    </tr>`;
-}
-
-function showTeam() {
-  var html = '';
-
-  for (var p = 0; p < team.length; p++) {
-    var person = team[p];
-    var openTasks = 0;
-
-    for (var i = 0; i < tasks.length; i++) {
-      if (tasks[i].user === person && isClosed(tasks[i]) === false) {
-        openTasks = openTasks + 1;
-      }
-    }
-
-    html += `
-      <tr>
-        <td>${person} <span class="role">(User)</span></td>
-        <td>${openTasks}</td>
-      </tr>`;
-  }
-
-  document.getElementById('team').innerHTML = html;
 }
 
 function showProjects() {
@@ -413,6 +332,7 @@ function makeCard(n) {
       <div class="card-title">${safeText(task.name)}</div>
       <div class="card-desc">${safeText(task.description)}</div>
       <div class="card-meta">
+        ${task.type ? `<span class="type-tag">${safeText(task.type)}</span>` : ''}
         <span>${task.project}</span>
         <span>${task.user}</span>
         <span>${formatHours(task.planned)} planned, ${formatHours(task.actual)} actual</span>
@@ -428,6 +348,9 @@ function makeCard(n) {
 
           <label>Description *</label>
           <textarea id="editDesc${n}" required>${safeText(task.description)}</textarea>
+
+          <label>Type *</label>
+          <select id="editType${n}" required>${task.type ? '' : '<option value="">Select a type</option>'}${typeOptions(task.type)}</select>
 
           <label>Assign to *</label>
           <select id="editUser${n}">${userOptions}</select>
@@ -538,6 +461,8 @@ function moveTask(n, status) {
 // ----- Buttons -----
 
 function fillNewTaskForm() {
+  document.getElementById('ntType').insertAdjacentHTML('beforeend', typeOptions(''));
+
   var projectSelect = document.getElementById('ntProject');
   for (var p = 0; p < projects.length; p++) {
     projectSelect.insertAdjacentHTML('beforeend', '<option>' + projects[p].name + '</option>');
@@ -571,6 +496,7 @@ function createTask(event) {
   var newTask = {
     name: document.getElementById('ntName').value,
     description: document.getElementById('ntDesc').value,
+    type: document.getElementById('ntType').value,
     project: document.getElementById('ntProject').value,
     user: document.getElementById('ntUser').value,
     planned: hours * 60 + minutes,
@@ -601,6 +527,7 @@ function saveTask(event, n) {
 
   task.name = document.getElementById('editName' + n).value;
   task.description = document.getElementById('editDesc' + n).value;
+  task.type = document.getElementById('editType' + n).value;
   task.user = document.getElementById('editUser' + n).value;
   task.planned = hours * 60 + minutes;
   task.due = document.getElementById('editDue' + n).value;

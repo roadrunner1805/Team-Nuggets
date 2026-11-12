@@ -230,11 +230,11 @@ function exampleIssues()
     return $rows;
 }
 
-// Open tasks that are overdue, due within 3 days, or have an open issue
-function exampleDelays()
+// Open tasks that are overdue, due by the end of this week ($weekEnd), or have an open issue
+function exampleDelays($weekEnd)
 {
     global $exampleData;
-    $soon = date('Y-m-d', strtotime('+3 days'));
+    $soon = $weekEnd;
     $rows = [];
     foreach ($exampleData['tasks'] as $task) {
         if ($task['archived'] || !exampleTaskIsOpen($task)) {
