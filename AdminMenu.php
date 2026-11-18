@@ -58,7 +58,7 @@ if ($useExampleData) {
     }
 
     $archivedTask = $mysqli->query(
-      'SELECT t.task_name, ar.archived_date,
+      'SELECT t.task_id, t.task_name, ar.archived_date,
               u.first_name AS archived_by_first_name,
               u.last_name AS archived_by_last_name,
               r.role_name AS archived_by_role
@@ -200,7 +200,7 @@ include 'header.php';
     <table id="resetTable" class="paged">
       <tr><th>First name</th><th>Last name</th><th>Email</th><th>Requested</th><th></th></tr>
       <?php foreach ($forgotUsers as $user): ?>
-        <tr>
+        <tr data-email="<?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?>">
           <td><?= htmlspecialchars($user['first_name'], ENT_QUOTES, 'UTF-8') ?></td>
           <td><?= htmlspecialchars($user['last_name'], ENT_QUOTES, 'UTF-8') ?></td>
           <td><?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?></td>
@@ -220,7 +220,7 @@ include 'header.php';
     <table id="archiveTable" class="paged">
       <tr><th>Item</th><th>Type</th><th>Archived by</th><th></th></tr>
       <?php foreach ($archivedTasks as $task): ?>
-        <tr>
+        <tr data-task-id="<?= (int)($task['task_id'] ?? 0) ?>">
           <td><?= htmlspecialchars($task['task_name'], ENT_QUOTES, 'UTF-8') ?></td>
           <td>Task</td>
           <td>
@@ -240,6 +240,7 @@ include 'header.php';
 </main>
 
 <script src="scripts/pager.js?v=<?= filemtime(__DIR__ . '/scripts/pager.js') ?>"></script>
+<script src="scripts/server.js?v=<?= filemtime(__DIR__ . '/scripts/server.js') ?>" data-database="<?= $useExampleData ? '0' : '1' ?>"></script>
 <script src="scripts/admin.js?v=<?= filemtime(__DIR__ . '/scripts/admin.js') ?>"></script>
 
 <?php include 'footer.php'; ?>

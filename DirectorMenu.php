@@ -25,7 +25,7 @@ if ($useExampleData) {
 
   if ($mysqli) {
     $projectResult = $mysqli->query(
-      'SELECT p.project_name, p.due_date, p.completion_date,
+      'SELECT p.project_id, p.project_owner_id, p.project_name, p.due_date, p.completion_date,
               ps.status_name, u.first_name AS owner_first_name,
               u.last_name AS owner_last_name,
               (SELECT COUNT(*) FROM task AS completed_task
@@ -184,7 +184,7 @@ include 'header.php';
     <table id="projTable" class="paged">
       <tr><th>Project Name</th><th>Manager</th><th>Behind</th><th>Tasks completed</th><th>Deadline</th><th>Status</th><th></th></tr>
       <?php foreach ($projects as $project): ?>
-        <tr>
+        <tr data-project-id="<?= (int)$project['project_id'] ?>" data-owner-id="<?= (int)$project['project_owner_id'] ?>">
           <td><?= htmlspecialchars($project['project_name'], ENT_QUOTES, 'UTF-8') ?></td>
           <td><?= htmlspecialchars($project['owner_first_name'] . ' ' . $project['owner_last_name'], ENT_QUOTES, 'UTF-8') ?></td>
           <td><?= (int)$project['behind_tasks'] ?></td>
@@ -213,6 +213,8 @@ include 'header.php';
 </main>
 
 <script src="ex_database/data.js?v=<?= filemtime(__DIR__ . '/ex_database/data.js') ?>"></script>
+<script src="api/data.php"></script>
+<script src="scripts/server.js?v=<?= filemtime(__DIR__ . '/scripts/server.js') ?>" data-database="<?= $useExampleData ? '0' : '1' ?>"></script>
 <script src="scripts/pager.js?v=<?= filemtime(__DIR__ . '/scripts/pager.js') ?>"></script>
 <script src="scripts/director.js?v=<?= filemtime(__DIR__ . '/scripts/director.js') ?>"></script>
 

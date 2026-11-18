@@ -42,7 +42,7 @@ function showTeam() {
 
     html += `
       <tr>
-        <td>${person} <span class="role">(User)</span></td>
+        <td>${esc(person)} <span class="role">(User)</span></td>
         <td>${row.open}</td>
         <td class="${row.overdue > 0 ? 'late' : ''}">${row.overdue}</td>
         <td>${row.completed}</td>
