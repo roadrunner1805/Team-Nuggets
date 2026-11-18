@@ -70,3 +70,18 @@ Merged in Jaedon's changes while keeping the original layout.
     - Only the tables and the lookup values the app needs (roles, statuses, time zones). It has no example records; those are only in ex_database/data.js.
   - Removed manageuser.php and create_user.php (their work happens on the Admin page now) and project_core.sql.
   - Added resolution.php from Jaedon's files, a standalone Time to resolution page. No page links to it yet.
+
+- Nov 18, 2026
+Pages now read from and save to the real database when the example data is off (var useExampleData = false; in ex_database/data.js).
+  - api/data.php fills the boards, team lists and forms (team, managers, projects, tasks) from MySQL, the same lists data.js fills with example data.
+  - api/save.php saves every button. Each action checks the signed-in role, and users can only change their own tasks.
+    - Admin: Create account, Manage user (status), Reset password, the X on a forgot password request, and Restore.
+    - Director: New project and Edit project.
+    - Manager: New task, Edit, Delete, dragging cards, Approve, Deny and Send back (tasks and projects).
+    - User: dragging between Not Started and WIP, and Submit (actual hours, plus a request for the manager when moving anywhere else).
+  - scripts/server.js has saveToServer(), which the page scripts call. With the example data on, nothing is sent, so the pages work as before.
+  - Moving a task to Archive archives it (it shows under Admin > Archive and recovery), and Restore puts it back in Not Started.
+  - A task with issues or KPIs logged can't be deleted; move it to Archive instead.
+  - The built-in admin@nuggets.test has no row in the database, so it can't create tasks, approve or deny. Use a real Manager account for those.
+  - Forgot password now flags the account so the request shows on the Admin page.
+  - Database: tasks have task_type, planned_minutes, actual_minutes and manager_note, and projects have manager_note. 00_full_database.sql has them. For a database made from an older copy, run 01_add_board_columns.sql once.

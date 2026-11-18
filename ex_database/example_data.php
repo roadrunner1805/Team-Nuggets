@@ -138,6 +138,7 @@ function exampleArchivedTasks()
         }
         $by = exampleUser($record['archived_by']);
         $rows[] = [
+            'task_id' => $task['id'],
             'task_name' => $task['name'],
             'archived_date' => $record['archived_date'],
             'archived_by_first_name' => $by['first_name'],
@@ -179,6 +180,8 @@ function exampleProjects()
         }
         $owner = exampleUser($project['owner_id']);
         $rows[] = [
+            'project_id' => $project['id'],
+            'project_owner_id' => $project['owner_id'],
             'project_name' => $project['name'],
             'due_date' => $project['due_date'],
             'completion_date' => $project['completion_date'],

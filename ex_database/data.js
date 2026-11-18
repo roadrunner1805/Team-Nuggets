@@ -888,6 +888,10 @@ var team = [];         // active users
 var managers = [];     // "Name (Manager)" for the New project form
 var projects = [];     // active projects
 var tasks = [];        // every task, with its project and person by name
+// Filled only from the database (api/data.php), so saves know which record to change
+var managerIds = [];   // the user_id of each entry in managers
+var userIdByName = {}; // "First Last" -> user_id
+var currentUserId = null;
 
 function fullName(userId) {
   for (var i = 0; i < exampleData.users.length; i++) {

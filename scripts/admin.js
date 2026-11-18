@@ -32,9 +32,20 @@ function makeTempPassword() {
 function confirmReset(button) {
   var cell = button.parentNode;
 
+  // The account's row has its email. In "Manage user" the buttons sit in the row under it.
+  var row = button.closest('tr');
+  if (row.classList.contains('detail-row')) {
+    row = row.previousElementSibling;
+  }
+
   var password = makeTempPassword();
 
-  cell.innerHTML = tempPasswordBox(password);
+  saveToServer('reset_password', { email: row.dataset.email, password: password }).then(function (result) {
+    if (result === null) {
+      return;
+    }
+    cell.innerHTML = tempPasswordBox(password);
+  });
 }
 
 // "Temp Password: [abc123] Copy" with the password in a box that can be copied
@@ -67,14 +78,20 @@ function copyPassword(button) {
 
 function removeRequest(button) {
   var row = button.closest('tr');
-  row.remove();
-  refreshPage('resetTable');
 
-  var table = document.getElementById('resetTable');
-  if (table.rows.length === 1) {
-    document.getElementById('resetNone').textContent = 'No reset requests.';
-    document.getElementById('resetNone').hidden = false;
-  }
+  saveToServer('remove_forgot', { email: row.dataset.email }).then(function (result) {
+    if (result === null) {
+      return;
+    }
+    row.remove();
+    refreshPage('resetTable');
+
+    var table = document.getElementById('resetTable');
+    if (table.rows.length === 1) {
+      document.getElementById('resetNone').textContent = 'No reset requests.';
+      document.getElementById('resetNone').hidden = false;
+    }
+  });
 }
 
 
@@ -95,7 +112,7 @@ function toggleNewUser() {
 }
 
 
-// ----- "Create account" form (shown on the page only, not saved) -----
+// ----- "Create account" form (saved to the database when the example data is off) -----
 
 var emailDomain = 'nuggets.test';
 
@@ -189,33 +206,47 @@ function createAccount(event) {
   // The password shown in the form is the one the account gets
   var password = document.getElementById('nuPassword').value || makeTempPassword();
   var name = firstName + ' ' + lastName;
+  var managerName = reportsSelect.options[reportsSelect.selectedIndex].text.replace(/ \(.*\)$/, '');
 
-  // Newest accounts go at the top, under the heading
-  var table = document.getElementById('acctTable');
-  var row = table.insertRow(1);
-  row.dataset.role = role;
-  row.dataset.userId = '';
-  row.dataset.email = email;
-  row.dataset.status = 'Active';
-  row.dataset.manager = reportsSelect.options[reportsSelect.selectedIndex].text.replace(/ \(.*\)$/, '');
+  saveToServer('create_account', {
+    first_name: firstName,
+    last_name: lastName,
+    email: email,
+    password: password,
+    role_id: Number(roleSelect.value),
+    manager_id: reportsSelect.value === 'admin' ? null : Number(reportsSelect.value)
+  }).then(function (result) {
+    if (result === null) {
+      return;
+    }
 
-  row.insertCell().textContent = name;
-  row.insertCell().textContent = role;
-  row.insertCell().textContent = email;
-  row.insertCell().textContent = 'Active';
-  row.insertCell().innerHTML = manageCellHtml();
+    // Newest accounts go at the top, under the heading
+    var table = document.getElementById('acctTable');
+    var row = table.insertRow(1);
+    row.dataset.role = role;
+    row.dataset.userId = result.user_id || '';
+    row.dataset.email = email;
+    row.dataset.status = 'Active';
+    row.dataset.manager = managerName;
 
-  document.getElementById('nuForm').reset();
-  toggleNewUser();
+    row.insertCell().textContent = name;
+    row.insertCell().textContent = role;
+    row.insertCell().textContent = email;
+    row.insertCell().textContent = 'Active';
+    row.insertCell().innerHTML = manageCellHtml();
 
-  var message = document.getElementById('nuDone');
-  message.innerHTML = 'Account created for ' + safeText(name) + '.<br>'
-    + 'Email <code>' + email + '</code><br>' + tempPasswordBox(password);
-  message.hidden = false;
+    document.getElementById('nuForm').reset();
+    toggleNewUser();
 
-  document.getElementById('acctSearch').value = '';
-  document.getElementById('acctRole').value = '';
-  searchTable('acct');
+    var message = document.getElementById('nuDone');
+    message.innerHTML = 'Account created for ' + safeText(name) + '.<br>'
+      + 'Email <code>' + email + '</code><br>' + tempPasswordBox(password);
+    message.hidden = false;
+
+    document.getElementById('acctSearch').value = '';
+    document.getElementById('acctRole').value = '';
+    searchTable('acct');
+  });
 }
 
 function safeText(text) {
@@ -289,24 +320,29 @@ function restoreItem(button) {
 
   var itemName = row.cells[0].textContent;
 
-  row.remove();
+  saveToServer('restore_task', { task_id: Number(row.dataset.taskId) }).then(function (result) {
+    if (result === null) {
+      return;
+    }
+    row.remove();
 
-  var message = document.getElementById('archiveDone');
-  message.textContent = itemName + ' restored.';
-  message.hidden = false;
+    var message = document.getElementById('archiveDone');
+    message.textContent = itemName + ' restored to Not Started.';
+    message.hidden = false;
 
-  refreshPage('archiveTable');
+    refreshPage('archiveTable');
 
-  var table = document.getElementById('archiveTable');
-  if (table.rows.length === 1) {
-    document.getElementById('archiveNone').hidden = false;
-  }
+    var table = document.getElementById('archiveTable');
+    if (table.rows.length === 1) {
+      document.getElementById('archiveNone').hidden = false;
+    }
+  });
 }
 
 
 // ----- "Manage user" button -----
 // Opens a row under the account with its details and the controls, so the columns stay put.
-// "Save" only changes what's shown. Nothing is saved.
+// "Save" saves the account status.
 
 var accountStatuses = ['Active', 'Inactive', 'Locked'];
 
@@ -360,11 +396,17 @@ function openManageUser(button) {
 function saveStatus(button) {
   var detail = button.closest('tr');
   var row = detail.previousElementSibling;
+  var status = detail.querySelector('.manage-status').value;
 
-  row.dataset.status = detail.querySelector('.manage-status').value;
-  row.cells[3].textContent = row.dataset.status;
-  row.cells[4].innerHTML = manageCellHtml('Changed');
-  detail.remove();
+  saveToServer('set_account_status', { user_id: Number(row.dataset.userId), status: status }).then(function (result) {
+    if (result === null) {
+      return;
+    }
+    row.dataset.status = status;
+    row.cells[3].textContent = status;
+    row.cells[4].innerHTML = manageCellHtml('Saved');
+    detail.remove();
+  });
 }
 
 function closeManageUser(button) {

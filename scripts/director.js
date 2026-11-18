@@ -34,21 +34,34 @@ function createProject(event) {
     return;
   }
   error.hidden = true;
-  var manager = document.getElementById('npManager').value;
+  var managerSelect = document.getElementById('npManager');
+  var manager = managerSelect.value;
+  var ownerId = managerSelect.options[managerSelect.selectedIndex].dataset.id || '';
   var deadline = document.getElementById('npDue').value;
 
+  saveToServer('create_project', { name: projectName, owner_id: Number(ownerId), due: deadline }).then(function (result) {
+    if (result === null) {
+      return;
+    }
+    addProjectRow(result.project_id || '', projectName, manager, ownerId, deadline);
+  });
+}
+
+function addProjectRow(projectId, projectName, manager, ownerId, deadline) {
   var bracketSpot = manager.indexOf(' (');
   var managerName = manager.substring(0, bracketSpot);
   var managerRole = manager.substring(bracketSpot + 1);
 
   var table = document.getElementById('projTable');
   var row = table.insertRow();
+  row.dataset.projectId = projectId;
+  row.dataset.ownerId = ownerId;
 
   var projectCell = row.insertCell();
   projectCell.textContent = projectName;
 
   var managerCell = row.insertCell();
-  managerCell.innerHTML = managerName + ' <span class="role">' + managerRole + '</span>';
+  managerCell.innerHTML = esc(managerName) + ' <span class="role">' + esc(managerRole) + '</span>';
 
   var behindCell = row.insertCell();
   behindCell.textContent = '0';
@@ -67,7 +80,7 @@ function createProject(event) {
   toggleNewProject();
 
   var message = document.getElementById('npDone');
-  message.textContent = projectName + ' created.';
+  message.textContent = projectName + ' created. It shows on the board after the page reloads.';
   message.hidden = false;
 
   showOverdue();
@@ -79,7 +92,7 @@ function createProject(event) {
 
 // ----- "Edit" button on a project -----
 // Opens a row under the project to change its name, manager, deadline and status.
-// "Save" only changes what's shown. Nothing is saved.
+// "Save" saves the changes.
 
 var projectStatuses = ['Not Started', 'WIP', 'Completed', 'Suspended', 'On Hold'];
 
@@ -115,15 +128,18 @@ function editProject(button) {
   var managerFound = false;
   for (var m = 0; m < managers.length; m++) {
     var managerName = managers[m].substring(0, managers[m].indexOf(' ('));
-    var selected = managerName === manager ? ' selected' : '';
+    var managerId = managerIds[m] === undefined ? '' : String(managerIds[m]);
+    // Match on the id when there is one (two people could share a name)
+    var isOwner = row.dataset.ownerId && managerId !== '' ? managerId === row.dataset.ownerId : managerName === manager;
+    var selected = isOwner && managerFound === false ? ' selected' : '';
     if (selected !== '') {
       managerFound = true;
     }
-    managerOptions += `<option value="${managers[m]}"${selected}>${managers[m]}</option>`;
+    managerOptions += `<option value="${esc(managers[m])}" data-id="${managerId}"${selected}>${esc(managers[m])}</option>`;
   }
   // A project owned by someone not in the list (like a director) keeps them as an option
   if (managerFound === false) {
-    managerOptions = `<option value="${manager}" selected>${manager}</option>` + managerOptions;
+    managerOptions = `<option value="${esc(manager)}" data-id="${esc(row.dataset.ownerId || '')}" selected>${esc(manager)}</option>` + managerOptions;
   }
 
   var statusOptions = '';
@@ -169,27 +185,45 @@ function saveProject(event) {
 
   var detail = event.target.closest('tr');
   var row = detail.previousElementSibling;
-  var manager = detail.querySelector('.edit-manager').value;
+  var managerSelect = detail.querySelector('.edit-manager');
+  var manager = managerSelect.value;
+  var ownerId = managerSelect.options[managerSelect.selectedIndex].dataset.id || '';
+  var name = detail.querySelector('.edit-name').value;
+  var due = detail.querySelector('.edit-due').value;
+  var status = detail.querySelector('.edit-status').value;
 
-  if (isReservedName(detail.querySelector('.edit-name').value)) {
+  if (isReservedName(name)) {
     detail.querySelector('.edit-error').hidden = false;
     return;
   }
-  var bracketSpot = manager.indexOf(' (');
 
-  row.cells[0].textContent = detail.querySelector('.edit-name').value;
-  if (bracketSpot === -1) {
-    row.cells[1].textContent = manager;
-  } else {
-    row.cells[1].innerHTML = manager.substring(0, bracketSpot) + ' <span class="role">' + manager.substring(bracketSpot + 1) + '</span>';
-  }
-  setDeadline(row.cells[4], detail.querySelector('.edit-due').value);
-  row.cells[5].textContent = detail.querySelector('.edit-status').value;
-  row.cells[6].innerHTML = '<button type="button" class="gray small" onclick="editProject(this)">Edit</button> <span class="done-msg">Saved</span>';
+  saveToServer('edit_project', {
+    project_id: Number(row.dataset.projectId),
+    name: name,
+    owner_id: Number(ownerId),
+    due: due,
+    status: status
+  }).then(function (result) {
+    if (result === null) {
+      return;
+    }
+    var bracketSpot = manager.indexOf(' (');
 
-  detail.remove();
-  showOverdue();
-  fillProjectFilters();
+    row.dataset.ownerId = ownerId;
+    row.cells[0].textContent = name;
+    if (bracketSpot === -1) {
+      row.cells[1].textContent = manager;
+    } else {
+      row.cells[1].innerHTML = esc(manager.substring(0, bracketSpot)) + ' <span class="role">' + esc(manager.substring(bracketSpot + 1)) + '</span>';
+    }
+    setDeadline(row.cells[4], due);
+    row.cells[5].textContent = status;
+    row.cells[6].innerHTML = '<button type="button" class="gray small" onclick="editProject(this)">Edit</button> <span class="done-msg">Saved</span>';
+
+    detail.remove();
+    showOverdue();
+    fillProjectFilters();
+  });
 }
 
 function closeEditProject(button) {
@@ -222,7 +256,7 @@ function fillProjectFilters() {
 
   var managerOptions = '<option value="">All managers</option>';
   for (var m = 0; m < names.length; m++) {
-    managerOptions += `<option${names[m] === pickedManager ? ' selected' : ''}>${names[m]}</option>`;
+    managerOptions += `<option${names[m] === pickedManager ? ' selected' : ''}>${esc(names[m])}</option>`;
   }
   managerSelect.innerHTML = managerOptions;
 
@@ -324,7 +358,8 @@ function showOverdue() {
 function fillManagers() {
   var select = document.getElementById('npManager');
   for (var i = 0; i < managers.length; i++) {
-    select.insertAdjacentHTML('beforeend', '<option>' + managers[i] + '</option>');
+    var managerId = managerIds[i] === undefined ? '' : managerIds[i];
+    select.insertAdjacentHTML('beforeend', '<option data-id="' + managerId + '">' + esc(managers[i]) + '</option>');
   }
 }
 
@@ -374,11 +409,11 @@ function makeColumns(projectName) {
       count = count + 1;
       cardsHtml += `
         <div class="card">
-          <div class="card-title">${task.name}</div>
-          <div class="card-desc">${task.description}</div>
+          <div class="card-title">${esc(task.name)}</div>
+          <div class="card-desc">${esc(task.description)}</div>
           <div class="card-meta">
-            <span>${task.project}</span>
-            <span>${task.user}</span>
+            <span>${esc(task.project)}</span>
+            <span>${esc(task.user)}</span>
             <span>${formatHours(task.planned)} planned, ${formatHours(task.actual)} actual</span>
             <span>Due ${formatDate(task.due)}</span>
           </div>
@@ -398,7 +433,7 @@ function makeColumns(projectName) {
 function showBoard() {
   var options = `<option value="-1"${shownProject === -1 ? ' selected' : ''}>All projects</option>`;
   for (var p = 0; p < projects.length; p++) {
-    options += `<option value="${p}"${p === shownProject ? ' selected' : ''}>${projects[p].name}</option>`;
+    options += `<option value="${p}"${p === shownProject ? ' selected' : ''}>${esc(projects[p].name)}</option>`;
   }
 
   var nav = `
@@ -434,10 +469,10 @@ function showBoard() {
   document.getElementById('board').innerHTML = nav + `
     <div class="project-board">
       <div class="project-info">
-        <div><span class="sub">Project</span><b>${project.name}</b></div>
-        <div><span class="sub">Manager</span><b>${project.manager}</b></div>
-        <div><span class="sub">Due date</span><b>${formatDate(project.due)}</b></div>
-        <div><span class="sub">Status</span><b>${project.status}</b></div>
+        <div><span class="sub">Project</span><b>${esc(project.name)}</b></div>
+        <div><span class="sub">Manager</span><b>${esc(project.manager)}</b></div>
+        <div><span class="sub">Due date</span><b>${project.due ? formatDate(project.due) : '—'}</b></div>
+        <div><span class="sub">Status</span><b>${esc(project.status)}</b></div>
       </div>
       <div class="bar"><div style="width: ${percent}%"></div></div>
       <small class="sub">${completed} of ${total} tasks completed (${percent}%)</small>

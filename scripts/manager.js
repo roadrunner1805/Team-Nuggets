@@ -60,7 +60,7 @@ function isClosed(task) {
 }
 
 function safeText(text) {
-  text = text.replaceAll('&', '&amp;');
+  text = String(text === null || text === undefined ? '' : text).replaceAll('&', '&amp;');
   text = text.replaceAll('<', '&lt;');
   text = text.replaceAll('>', '&gt;');
   text = text.replaceAll('"', '&quot;');
@@ -110,14 +110,14 @@ function showApprovals() {
     html += `
       <tr>
         <td>${safeText(task.name)}</td>
-        <td>${task.user} <span class="role">(User)</span></td>
+        <td>${safeText(task.user)} <span class="role">(User)</span></td>
         <td>${task.status}</td>
         <td>${task.requested}</td>
       </tr>
       <tr class="sub-row">
         <td colspan="4">
           <div class="request-note">
-            <div><span class="sub">Note from ${task.user}</span><p>${note}</p></div>
+            <div><span class="sub">Note from ${safeText(task.user)}</span><p>${note}</p></div>
             <div class="request-actions">
               <button class="small" onclick="approve(${i})">Approve</button>
               <button class="gray small" onclick="askReason(this, ${i})">Deny</button>
@@ -166,8 +166,8 @@ function showProjects() {
 
     html += `
       <tr>
-        <td>${project.name}${note}</td>
-        <td>${project.manager}</td>
+        <td>${safeText(project.name)}${note}</td>
+        <td>${safeText(project.manager)}</td>
         <td>${makeBar(percent)}<small class="sub">${completed} of ${total} (${percent}%)</small></td>
         <td>${formatDate(project.due)}${label}</td>
         <td>${project.status}</td>
@@ -226,7 +226,7 @@ function makeColumns(projectName) {
 function showBoard() {
   var options = `<option value="-1"${shownProject === -1 ? ' selected' : ''}>All projects</option>`;
   for (var p = 0; p < projects.length; p++) {
-    options += `<option value="${p}"${p === shownProject ? ' selected' : ''}>${projects[p].name}</option>`;
+    options += `<option value="${p}"${p === shownProject ? ' selected' : ''}>${safeText(projects[p].name)}</option>`;
   }
 
   var nav = `
@@ -262,8 +262,8 @@ function showBoard() {
   document.getElementById('board').innerHTML = nav + `
     <div class="project-board">
       <div class="project-info">
-        <div><span class="sub">Project</span><b>${project.name}</b></div>
-        <div><span class="sub">Manager</span><b>${project.manager}</b></div>
+        <div><span class="sub">Project</span><b>${safeText(project.name)}</b></div>
+        <div><span class="sub">Manager</span><b>${safeText(project.manager)}</b></div>
         <div><span class="sub">Due date</span><b>${formatDate(project.due)}</b></div>
         <div><span class="sub">Status</span><b>${project.status}</b></div>
       </div>
@@ -302,7 +302,7 @@ function makeCard(n) {
   var userOptions = '';
   for (var p = 0; p < team.length; p++) {
     var userSelected = team[p] === task.user ? ' selected' : '';
-    userOptions += `<option${userSelected}>${team[p]}</option>`;
+    userOptions += `<option value="${safeText(team[p])}"${userSelected}>${safeText(team[p])}</option>`;
   }
 
   // Options for the planned minutes dropdown
@@ -333,8 +333,8 @@ function makeCard(n) {
       <div class="card-desc">${safeText(task.description)}</div>
       <div class="card-meta">
         ${task.type ? `<span class="type-tag">${safeText(task.type)}</span>` : ''}
-        <span>${task.project}</span>
-        <span>${task.user}</span>
+        <span>${safeText(task.project)}</span>
+        <span>${safeText(task.user)}</span>
         <span>${formatHours(task.planned)} planned, ${formatHours(task.actual)} actual</span>
         <span>Due ${formatDate(task.due)}${label}</span>
       </div>
@@ -376,7 +376,7 @@ function makeCard(n) {
       <details>
         <summary class="btn gray small">Send back</summary>
         <form class="card-edit" onsubmit="sendBackTask(event, ${n})">
-          <p class="sub">Stays assigned to ${task.user}.</p>
+          <p class="sub">Stays assigned to ${safeText(task.user)}.</p>
           <label>New due date *</label>
           <input type="date" id="backDue${n}" min="${dateFromToday(0)}" required>
           <label>Reason</label>
@@ -444,17 +444,22 @@ function moveTask(n, status) {
     return;
   }
 
-  task.status = status;
-  task.requested = '';
-  task.requestNote = '';
-  task.note = '';
-  if (status === 'Completed') {
-    task.done = dateFromToday(0);
-  } else if (status !== 'Archive') {
-    task.done = '';
-  }
+  saveToServer('move_task', { task_id: task.id, status: status }).then(function (result) {
+    if (result === null) {
+      return;
+    }
+    task.status = status;
+    task.requested = '';
+    task.requestNote = '';
+    task.note = '';
+    if (status === 'Completed') {
+      task.done = task.done || dateFromToday(0);
+    } else if (status !== 'Archive') {
+      task.done = '';
+    }
 
-  showEverything();
+    showEverything();
+  });
 }
 
 
@@ -465,12 +470,12 @@ function fillNewTaskForm() {
 
   var projectSelect = document.getElementById('ntProject');
   for (var p = 0; p < projects.length; p++) {
-    projectSelect.insertAdjacentHTML('beforeend', '<option>' + projects[p].name + '</option>');
+    projectSelect.insertAdjacentHTML('beforeend', '<option value="' + p + '">' + safeText(projects[p].name) + '</option>');
   }
 
   var userSelect = document.getElementById('ntUser');
   for (var u = 0; u < team.length; u++) {
-    userSelect.insertAdjacentHTML('beforeend', '<option>' + team[u] + '</option>');
+    userSelect.insertAdjacentHTML('beforeend', '<option value="' + safeText(team[u]) + '">' + safeText(team[u]) + '</option>');
   }
 }
 
@@ -492,13 +497,23 @@ function createTask(event) {
 
   var hours = Number(document.getElementById('ntHrs').value);
   var minutes = Number(document.getElementById('ntMins').value);
+  var project = projects[Number(document.getElementById('ntProject').value)];
+  var userName = document.getElementById('ntUser').value;
+
+  if (project === undefined) {
+    alert('There are no projects yet. A director needs to create one first.');
+    return;
+  }
 
   var newTask = {
+    id: null,
     name: document.getElementById('ntName').value,
     description: document.getElementById('ntDesc').value,
     type: document.getElementById('ntType').value,
-    project: document.getElementById('ntProject').value,
-    user: document.getElementById('ntUser').value,
+    project: project.name,
+    projectId: project.id,
+    user: userName,
+    userId: userIdByName[userName],
     planned: hours * 60 + minutes,
     actual: 0,
     due: document.getElementById('ntDue').value,
@@ -509,12 +524,26 @@ function createTask(event) {
     note: ''
   };
 
-  tasks.push(newTask);
+  saveToServer('create_task', {
+    project_id: newTask.projectId,
+    user_id: newTask.userId,
+    name: newTask.name,
+    description: newTask.description,
+    type: newTask.type,
+    planned: newTask.planned,
+    due: newTask.due
+  }).then(function (result) {
+    if (result === null) {
+      return;
+    }
+    newTask.id = result.task_id || null;
+    tasks.push(newTask);
 
-  document.getElementById('ntForm').reset();
-  toggleNewTask();
+    document.getElementById('ntForm').reset();
+    toggleNewTask();
 
-  showEverything();
+    showEverything();
+  });
 }
 
 function saveTask(event, n) {
@@ -524,33 +553,80 @@ function saveTask(event, n) {
 
   var hours = Number(document.getElementById('editHrs' + n).value);
   var minutes = Number(document.getElementById('editMins' + n).value);
+  var changes = {
+    name: document.getElementById('editName' + n).value,
+    description: document.getElementById('editDesc' + n).value,
+    type: document.getElementById('editType' + n).value,
+    user: document.getElementById('editUser' + n).value,
+    planned: hours * 60 + minutes,
+    due: document.getElementById('editDue' + n).value,
+    status: document.getElementById('editStatus' + n).value
+  };
 
-  task.name = document.getElementById('editName' + n).value;
-  task.description = document.getElementById('editDesc' + n).value;
-  task.type = document.getElementById('editType' + n).value;
-  task.user = document.getElementById('editUser' + n).value;
-  task.planned = hours * 60 + minutes;
-  task.due = document.getElementById('editDue' + n).value;
-  task.status = document.getElementById('editStatus' + n).value;
+  saveToServer('edit_task', {
+    task_id: task.id,
+    name: changes.name,
+    description: changes.description,
+    type: changes.type,
+    user_id: userIdByName[changes.user],
+    planned: changes.planned,
+    due: changes.due,
+    status: changes.status
+  }).then(function (result) {
+    if (result === null) {
+      return;
+    }
+    if (changes.status !== task.status) {
+      task.requested = '';
+      task.requestNote = '';
+      if (changes.status === 'Completed') {
+        task.done = task.done || dateFromToday(0);
+      } else if (changes.status !== 'Archive') {
+        task.done = '';
+      }
+    }
+    task.name = changes.name;
+    task.description = changes.description;
+    task.type = changes.type;
+    task.user = changes.user;
+    task.userId = userIdByName[changes.user];
+    task.planned = changes.planned;
+    task.due = changes.due;
+    task.status = changes.status;
 
-  showEverything();
+    showEverything();
+  });
 }
 
 function deleteTask(n) {
-  tasks.splice(n, 1);
-  showEverything();
+  if (!confirm('Delete "' + tasks[n].name + '"? This can\'t be undone.')) {
+    return;
+  }
+  var task = tasks[n];
+  saveToServer('delete_task', { task_id: task.id }).then(function (result) {
+    if (result === null) {
+      return;
+    }
+    tasks.splice(tasks.indexOf(task), 1);
+    showEverything();
+  });
 }
 
 function approve(n) {
   var task = tasks[n];
-  task.status = task.requested;
-  task.requested = '';
-  task.requestNote = '';
-  task.note = '';
-  if (task.status === 'Completed') {
-    task.done = dateFromToday(0);
-  }
-  showEverything();
+  saveToServer('approve', { task_id: task.id }).then(function (result) {
+    if (result === null) {
+      return;
+    }
+    task.status = task.requested;
+    task.requested = '';
+    task.requestNote = '';
+    task.note = '';
+    if (task.status === 'Completed') {
+      task.done = dateFromToday(0);
+    }
+    showEverything();
+  });
 }
 
 // "Deny" in the approval queue asks why before denying it
@@ -572,10 +648,15 @@ function sendBack(n) {
   }
 
   var task = tasks[n];
-  task.requested = '';
-  task.requestNote = '';
-  task.note = 'Denied: ' + reason;
-  showEverything();
+  saveToServer('deny', { task_id: task.id, reason: reason }).then(function (result) {
+    if (result === null) {
+      return;
+    }
+    task.requested = '';
+    task.requestNote = '';
+    task.note = 'Denied: ' + reason;
+    showEverything();
+  });
 }
 
 // Send a task back with a new due date. It stays with the same person.
@@ -584,15 +665,22 @@ function sendBackTask(event, n) {
 
   var task = tasks[n];
   var reason = document.getElementById('backWhy' + n).value.trim();
+  var due = document.getElementById('backDue' + n).value;
+  var note = 'Sent back, due ' + formatDate(due) + (reason === '' ? '' : ': ' + reason);
 
-  task.due = document.getElementById('backDue' + n).value;
-  task.status = 'WIP';
-  task.requested = '';
-  task.requestNote = '';
-  task.done = '';
-  task.note = 'Sent back, due ' + formatDate(task.due) + (reason === '' ? '' : ': ' + reason);
+  saveToServer('send_back_task', { task_id: task.id, due: due, note: note.substring(0, 500) }).then(function (result) {
+    if (result === null) {
+      return;
+    }
+    task.due = due;
+    task.status = 'WIP';
+    task.requested = '';
+    task.requestNote = '';
+    task.done = '';
+    task.note = note;
 
-  showEverything();
+    showEverything();
+  });
 }
 
 function sendBackProject(event, p) {
@@ -600,12 +688,19 @@ function sendBackProject(event, p) {
 
   var project = projects[p];
   var reason = document.getElementById('projWhy' + p).value.trim();
+  var due = document.getElementById('projDue' + p).value;
+  var note = 'Sent back, due ' + formatDate(due) + (reason === '' ? '' : ': ' + reason);
 
-  project.due = document.getElementById('projDue' + p).value;
-  project.status = 'WIP';
-  project.note = 'Sent back, due ' + formatDate(project.due) + (reason === '' ? '' : ': ' + reason);
+  saveToServer('send_back_project', { project_id: project.id, due: due, note: note.substring(0, 500) }).then(function (result) {
+    if (result === null) {
+      return;
+    }
+    project.due = due;
+    project.status = 'WIP';
+    project.note = note;
 
-  showEverything();
+    showEverything();
+  });
 }
 
 

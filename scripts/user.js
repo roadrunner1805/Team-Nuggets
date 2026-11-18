@@ -62,23 +62,34 @@ function submitUpdate(button) {
   var card = button.closest('.card');
   var error = card.querySelector('.hours-error');
   var actualMinutes = getActualMinutes(card);
+  var requested = card.dataset.requested;
 
-  if (card.dataset.requested !== '' && actualMinutes === 0) {
+  if (requested !== '' && actualMinutes === 0) {
     error.hidden = false;
     card.querySelector('.act-hrs').focus();
     return;
   }
   error.hidden = true;
 
-  var hoursText = card.querySelector('.hours-text');
-  var planned = hoursText.textContent.split(',')[0];
-  hoursText.textContent = planned + ', ' + formatHours(actualMinutes) + ' actual';
+  saveToServer('submit_update', {
+    task_id: Number(card.dataset.id),
+    actual: actualMinutes,
+    requested: requested,
+    note: card.querySelector('textarea').value.trim().substring(0, 500)
+  }).then(function (result) {
+    if (result === null) {
+      return;
+    }
+    var hoursText = card.querySelector('.hours-text');
+    var planned = hoursText.textContent.split(',')[0];
+    hoursText.textContent = planned + ', ' + formatHours(actualMinutes) + ' actual';
 
-  if (card.dataset.requested !== '') {
-    showNote(card, 'Waiting for approval');
-  }
+    if (requested !== '') {
+      showNote(card, 'Waiting for approval');
+    }
 
-  card.querySelector('details').open = false;
+    card.querySelector('details').open = false;
+  });
 }
 
 
@@ -104,7 +115,9 @@ function showMyTasks() {
 
   for (var i = 0; i < tasks.length; i++) {
     var task = tasks[i];
-    if (task.user !== currentUser) {
+    // From the database, match on the account itself; the example data only has names
+    var isMine = currentUserId !== null ? task.userId === currentUserId : task.user === currentUser;
+    if (isMine === false) {
       continue;
     }
 
@@ -114,16 +127,19 @@ function showMyTasks() {
       label = ' <small class="late">Overdue</small>';
     }
 
+    // A request already waiting, or a note from the manager (denied / sent back)
+    var noteText = task.requested !== '' ? 'Waiting for approval to move to ' + task.requested : task.note;
+
     document.getElementById(task.status).insertAdjacentHTML('beforeend', `
-      <div class="card" data-status="${task.status}">
-        <div class="card-title">${task.name}</div>
-        <div class="card-desc">${task.description}</div>
+      <div class="card${task.requested !== '' ? ' pending' : ''}" data-status="${esc(task.status)}" data-id="${task.id || ''}">
+        <div class="card-title">${esc(task.name)}</div>
+        <div class="card-desc">${esc(task.description)}</div>
         <div class="card-meta">
-          <span>${task.project}</span>
+          <span>${esc(task.project)}</span>
           <span class="hours-text">${formatHours(task.planned)} planned, ${formatHours(task.actual)} actual</span>
-          <span>Due ${formatDate(task.due)}${label}</span>
+          <span>Due ${task.due ? formatDate(task.due) : '—'}${label}</span>
         </div>
-        <small class="pending-note" hidden></small>
+        <small class="pending-note"${noteText ? '' : ' hidden'}>${esc(noteText)}</small>
         <details>
           <summary class="btn gray small">Update</summary>
           <div class="card-edit">
@@ -159,6 +175,7 @@ var draggedCard = null;
 function dropCard(card, column) {
   var newStatus = column.id;
   var currentStatus = card.dataset.status;
+  var fromColumn = card.parentNode;
 
   column.appendChild(card);
   card.querySelector('.hours-error').hidden = true;
@@ -167,9 +184,15 @@ function dropCard(card, column) {
     card.dataset.requested = '';
     hideNote(card);
   } else if (isFreeMove(currentStatus, newStatus)) {
-    card.dataset.status = newStatus;
-    card.dataset.requested = '';
-    hideNote(card);
+    saveToServer('user_move_task', { task_id: Number(card.dataset.id), status: newStatus }).then(function (result) {
+      if (result === null) {
+        fromColumn.appendChild(card);
+        return;
+      }
+      card.dataset.status = newStatus;
+      card.dataset.requested = '';
+      hideNote(card);
+    });
   } else {
     card.dataset.requested = newStatus;
     showNote(card, 'Moving to ' + newStatus + '. Enter your actual hours and submit.');

@@ -32,9 +32,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $stmt->execute();
       $stmt->store_result();
 
-      // Only checks that the account exists. Nothing is saved.
       $sent = $stmt->num_rows === 1;
       $stmt->close();
+    }
+
+    // Flag the account so the request shows under Admin > Forgot password resets
+    if ($sent) {
+      $flag = $mysqli->prepare('UPDATE user_account SET forgot = TRUE WHERE email = ?');
+      if ($flag) {
+        $flag->bind_param('s', $email);
+        $flag->execute();
+        $flag->close();
+      }
     }
 
     $mysqli->close();
