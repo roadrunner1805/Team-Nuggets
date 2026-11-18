@@ -11,7 +11,7 @@ $pswd = $_POST['pw'] ?? $_POST['pswd'] ?? '';
 // Built-in admin account. It always works, with or without the example data or a database,
 // so there's always a way in. Only the password's hash is kept here.
 $builtInAdminEmail = 'admin@nuggets.test';
-$builtInAdminHash = '$2y$12$2a22sREQWqBnZGM18TVgFOvYpN7YCskfoAATMB5n/LQfKZpUdkpI.';
+$builtInAdminHash = '$2y$12$0sseSxnpLwMB1hW/QnQ7huvj4cy83nCwuJhnCE9YOHKGM8cT4NvCi';
 
 if (strtolower(trim($name)) === $builtInAdminEmail && password_verify($pswd, $builtInAdminHash)) {
     session_regenerate_id(true);
