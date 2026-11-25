@@ -288,7 +288,7 @@ include 'header.php';
       </tbody>
     </table>
   </div>
-
+  
   <div class="panel">
     <h2>Projects</h2>
     <table id="projectTable" class="paged">
@@ -296,6 +296,8 @@ include 'header.php';
       <tbody id="projects"></tbody>
     </table>
   </div>
+
+    <?php include 'radar.php'; ?>
 
   <div class="panel">
     <div class="panel-head">
@@ -311,5 +313,6 @@ include 'header.php';
 <script src="api/data.php"></script>
 <script src="scripts/server.js?v=<?= filemtime(__DIR__ . '/scripts/server.js') ?>" data-database="<?= $useExampleData ? '0' : '1' ?>"></script>
 <script src="scripts/manager.js?v=<?= filemtime(__DIR__ . '/scripts/manager.js') ?>"></script>
+<script src="scripts/radar.js?v=<?= filemtime(__DIR__ . '/scripts/radar.js') ?>"></script>
 
 <?php include 'footer.php'; ?>
