@@ -145,6 +145,8 @@ include 'header.php';
   </div>
   </div>
 
+  <?php include 'radar.php'; ?>
+
   <div class="panel">
     <div class="panel-head">
       <h2>Projects</h2>
@@ -217,5 +219,6 @@ include 'header.php';
 <script src="scripts/server.js?v=<?= filemtime(__DIR__ . '/scripts/server.js') ?>" data-database="<?= $useExampleData ? '0' : '1' ?>"></script>
 <script src="scripts/pager.js?v=<?= filemtime(__DIR__ . '/scripts/pager.js') ?>"></script>
 <script src="scripts/director.js?v=<?= filemtime(__DIR__ . '/scripts/director.js') ?>"></script>
+<script src="scripts/radar.js?v=<?= filemtime(__DIR__ . '/scripts/radar.js') ?>"></script>
 
 <?php include 'footer.php'; ?>

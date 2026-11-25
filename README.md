@@ -85,3 +85,15 @@ Pages now read from and save to the real database when the example data is off (
   - The built-in admin@nuggets.test has no row in the database, so it can't create tasks, approve or deny. Use a real Manager account for those.
   - Forgot password now flags the account so the request shows on the Admin page.
   - Database: tasks have task_type, planned_minutes, actual_minutes and manager_note, and projects have manager_note. 00_full_database.sql has them. For a database made from an older copy, run 01_add_board_columns.sql once.
+
+- Nov 24, 2026
+Added the AI Blocker Radar (from the change order form) to the Manager and Director pages: "What's holding this project back, and what should we do next?" UI only for now.
+  - The panel is in radar.php and its script is scripts/radar.js, so both pages share one copy.
+  - Pick a project and press Analyze project to see three findings. For now each part shows placeholder text in [brackets] saying what will go there:
+    - Finding title and one sentence on why it needs attention.
+    - Hidden blocker: what someone wrote compared with what the task's status says.
+    - Impact: the upcoming tasks that depend on that work.
+    - Suggested action, tagged Resolve a decision, Clarify ownership or Create follow-up task.
+    - View supporting task and comment: the task, who has it, its status, due date and the comment behind it.
+  - Accept marks the action as accepted. Edit lets you change it first, then Save and accept. Nothing is saved.
+  - There is no backend or example data for it. The analysis will come from Ollama running locally (see the TODO in scripts/radar.js).

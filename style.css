@@ -317,3 +317,32 @@ html.dark tr.suspended-row td { background: #2f2f2f; color: #999; }
 
 /* Task type shown on a board card */
 .card-meta .type-tag { font-weight: bold; }
+
+/* Manager and Director: AI Blocker Radar findings */
+.radar-question { font-weight: bold; margin: 0 0 4px; }
+.radar-line { display: flex; gap: 10px; margin: 4px 0; }
+.radar-label { flex: 0 0 120px; font-size: 11px; font-weight: bold; text-transform: uppercase; color: #777; padding-top: 3px; }
+.radar-line > div { flex: 1; min-width: 0; }
+.placeholder { color: #888; font-style: italic; }
+html.dark .placeholder { color: #999; }
+.action-tag { display: inline-block; font-size: 11px; font-weight: bold; color: #d9600f; border: 1px solid #d9600f; border-radius: 10px; padding: 1px 7px; margin-right: 4px; }
+html.dark .radar-label { color: #aaa; }
+@media (max-width: 600px) {
+  .radar-line { flex-direction: column; gap: 2px; }
+  .radar-label { flex-basis: auto; }
+}
+.findings { margin: 10px 0 0; padding-left: 20px; }
+.finding { padding: 10px 0; border-bottom: 1px solid #ddd; font-size: 14px; }
+.finding:last-child { border-bottom: none; }
+.finding p { margin: 0 0 4px; }
+.evidence summary { font-style: italic; font-size: 13px; color: #555; }
+.evidence-box { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 6px 0; padding: 8px 10px; background: #faf7f0; border-radius: 6px; font-size: 13px; }
+.evidence-box div { display: flex; flex-direction: column; }
+.evidence-box div .sub { font-size: 11px; text-transform: uppercase; }
+.evidence-box p { flex-basis: 100%; margin: 0; }
+.finding-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+.finding-actions button.small { margin-top: 0; }
+.finding-actions textarea.reason { flex-basis: 100%; }
+html.dark .finding { border-color: #444; }
+html.dark .evidence summary { color: #aaa; }
+html.dark .evidence-box { background: #232220; }

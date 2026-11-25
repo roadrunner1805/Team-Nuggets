@@ -1,10 +1,4 @@
-// The example tasks, projects and team come from ex_database/data.js, which loads first.
-
-// The board starts on "All projects" (every task). < > and the dropdown move through
-// All projects first, then each project one at a time.
-// shownProject is -1 for All projects, or the project's place in the projects list.
 var shownProject = -1;
-
 
 // ----- Small helper functions -----
 
