@@ -1,17 +1,12 @@
 <?php
-// Loaded as a script right after ex_database/data.js.
-// When the example data is off, this fills the same lists data.js would (team, managers, projects, tasks)
-// with the real records from the database, so the boards and forms show what's saved on the server.
+// Read API: returns JavaScript assignments populated exclusively from SQL database tables.
+
+// Loaded into the browser after authentication; all values come from MySQL.
 
 require __DIR__ . '/common.php';
 
 header('Content-Type: application/javascript; charset=utf-8');
 header('Cache-Control: no-store');
-
-if ($useExampleData) {
-    echo "// Example data is on (ex_database/data.js), so nothing is loaded from the database.\n";
-    exit;
-}
 
 if (empty($_SESSION['authorized'])) {
     http_response_code(403);

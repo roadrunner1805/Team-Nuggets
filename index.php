@@ -1,9 +1,8 @@
 <?php
+// Login page: renders the normal sign-in form and development Quick Test role buttons.
+
 $pageTitle = 'Login';
 $showNav = false;
-
-// Quick Test logins only show while the example data is on (ex_database/data.js)
-include 'ex_database/example_data.php';
 
 include 'header.php';
 ?>
@@ -14,7 +13,7 @@ include 'header.php';
   <?php if (($_GET['error'] ?? '') === 'incorrect'): ?>
   <p style="color:#c00">Incorrect email or password.</p>
   <?php elseif (($_GET['error'] ?? '') === 'no_database'): ?>
-  <p style="color:#c00">The database isn't connected. Add nuggets_data/connection.inc on the server, or turn on the example data.</p>
+  <p style="color:#c00">The database isn't connected. Add the server connection file and try again.</p>
   <?php endif; ?>
 
   <form action="handler.php" method="post">
@@ -29,26 +28,20 @@ include 'header.php';
   <a href="forgot.php"><button type="button" class="gray">Forgot password?</button></a>
 </div>
 
-<?php if ($useExampleData): ?>
-<!-- TEMP: quick test logins. -->
+<!-- Easy access for development. -->
 <div class="panel login">
-  <h2>Quick Test logins <br> (REMOVE BEFORE DEPLOYMENT)</h2>
-  <?php
-  $testUsers = [
+  <h2>Quick Test logins</h2>
+  <?php foreach ([
     'System Admin' => 4,
-    'Director'     => 3,
-    'Manager'      => 2,
-    'User'         => 1,
-  ];
-  foreach ($testUsers as $role => $roleId): ?>
-  <form action="quick_login.php" method="post">
-    <input type="hidden" name="role_id" value="<?= $roleId ?>">
-    <button type="submit" class="gray"><?= $role ?></button>
-  </form>
+    'Director' => 3,
+    'Manager' => 2,
+    'User' => 1,
+  ] as $label => $roleId): ?>
+    <form action="quick_login.php" method="post">
+      <input type="hidden" name="role_id" value="<?= (int)$roleId ?>">
+      <button type="submit" class="gray"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></button>
+    </form>
   <?php endforeach; ?>
 </div>
-<!-- TEMP: quick test logins. -->
-<?php endif; ?>
-
 
 <?php include 'footer.php'; ?>

@@ -1,3 +1,5 @@
+// Shared table pagination: limits visible rows and provides previous/next page controls.
+
 // ----- Pages of 5 rows -----
 // A table with class "paged" shows 5 rows at a time, with < Page 1 of 2 > under it (shown even with one page).
 // Search boxes mark the rows they filter out with data-match="no", then call showPage(tableId, 1).

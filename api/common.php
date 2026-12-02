@@ -1,10 +1,10 @@
 <?php
+// Shared API setup: starts the session, enables strict mysqli errors, and opens database connections.
+
 // Shared setup for api/data.php and api/save.php.
-// Both only run against the real database (when ex_database/data.js has useExampleData = false).
+// Both only run against the SQL database.
 
 session_start();
-
-include __DIR__ . '/../ex_database/example_data.php';
 
 // Turn mysqli errors into exceptions so a failed query never looks like a success
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);

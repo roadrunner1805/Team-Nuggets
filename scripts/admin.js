@@ -1,3 +1,5 @@
+// Admin UI: account search, creation, status management, password resets, and archive restoration.
+
 // ----- Reset password -----
 
 function resetPassword(button) {

@@ -1,7 +1,8 @@
 <?php
+// User page: display the signed-in user's tasks on a status board and submit task updates.
+
 $requiredRole = 'user';
 include 'auth.php';
-include 'ex_database/example_data.php';
 
 $pageTitle = 'My Tasks';
 include 'header.php';
@@ -23,9 +24,9 @@ include 'header.php';
   </div>
 </main>
 
-<script src="ex_database/data.js?v=<?= filemtime(__DIR__ . '/ex_database/data.js') ?>"></script>
+<script src="scripts/common.js?v=<?= filemtime(__DIR__ . '/scripts/common.js') ?>"></script>
 <script src="api/data.php"></script>
-<script src="scripts/server.js?v=<?= filemtime(__DIR__ . '/scripts/server.js') ?>" data-database="<?= $useExampleData ? '0' : '1' ?>"></script>
+<script src="scripts/server.js?v=<?= filemtime(__DIR__ . '/scripts/server.js') ?>"></script>
 <script src="scripts/user.js?v=<?= filemtime(__DIR__ . '/scripts/user.js') ?>"></script>
 
 <?php include 'footer.php'; ?>

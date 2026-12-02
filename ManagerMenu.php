@@ -1,4 +1,6 @@
 <?php
+// Manager overview: display issue, task, project, resolution, and workload metrics for the manager role.
+
 $requiredRole = 'manager';
 include 'auth.php';
 
@@ -37,26 +39,10 @@ function formatDuration($seconds)
   return $days . ' d' . ($hours > 0 ? ' ' . $hours . ' h' : '');
 }
 
-// ex_database/data.js decides whether this page uses the example data or the real database
-include 'ex_database/example_data.php';
+// SQL database data.
+include 'connection.inc';
 
-if ($useExampleData) {
-  $issueRows = exampleIssues();
-  $delayTasks = exampleDelays($weekEnd);
-
-  // Same rule as the query below: finished or paused tasks, tasks with no deadline, and tasks not past it
-  foreach (exampleActiveTasks() as $task) {
-    $taskRateTotal++;
-    if (in_array($task['status_name'], ['Completed', 'Archive', 'Suspended'], true)
-        || $task['due_date'] === null
-        || $task['due_date'] >= date('Y-m-d')) {
-      $taskRateOnTime++;
-    }
-  }
-} else {
-  include 'connection.inc';
-
-  if ($mysqli) {
+if ($mysqli) {
     $issueResult = $mysqli->query(
       'SELECT i.issue_name, i.issue_type, i.start_time, i.completion_time,
               i.issue_status, t.task_name
@@ -127,7 +113,6 @@ if ($useExampleData) {
   } else {
     $resolutionLoadError = true;
   }
-}
 
 $now = time();
 foreach ($issueRows as $issue) {
@@ -309,9 +294,9 @@ include 'header.php';
 </main>
 
 <script src="scripts/pager.js?v=<?= filemtime(__DIR__ . '/scripts/pager.js') ?>"></script>
-<script src="ex_database/data.js?v=<?= filemtime(__DIR__ . '/ex_database/data.js') ?>"></script>
+<script src="scripts/common.js?v=<?= filemtime(__DIR__ . '/scripts/common.js') ?>"></script>
 <script src="api/data.php"></script>
-<script src="scripts/server.js?v=<?= filemtime(__DIR__ . '/scripts/server.js') ?>" data-database="<?= $useExampleData ? '0' : '1' ?>"></script>
+<script src="scripts/server.js?v=<?= filemtime(__DIR__ . '/scripts/server.js') ?>"></script>
 <script src="scripts/manager.js?v=<?= filemtime(__DIR__ . '/scripts/manager.js') ?>"></script>
 <script src="scripts/radar.js?v=<?= filemtime(__DIR__ . '/scripts/radar.js') ?>"></script>
 

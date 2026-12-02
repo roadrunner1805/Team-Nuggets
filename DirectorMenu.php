@@ -1,4 +1,6 @@
 <?php
+// Director page: display project metrics, filter projects, and edit project data through the SQL database.
+
 $requiredRole = 'director';
 include 'auth.php';
 
@@ -14,66 +16,52 @@ $openTasks = 0;
 $overdueTasks = 0;
 $earlyWarnings = [];
 
-// ex_database/data.js decides whether this page uses the example data or the real database
-include 'ex_database/example_data.php';
+// SQL database data.
+include 'connection.inc';
 
-if ($useExampleData) {
-  $projectRows = exampleProjects();
-  $milestoneRows = exampleActiveTasks();
-} else {
-  include 'connection.inc';
-
-  if ($mysqli) {
-    $projectResult = $mysqli->query(
-      'SELECT p.project_id, p.project_owner_id, p.project_name, p.due_date, p.completion_date,
-              ps.status_name, u.first_name AS owner_first_name,
-              u.last_name AS owner_last_name,
-              (SELECT COUNT(*) FROM task AS completed_task
-               JOIN status AS completed_status ON completed_status.status_id = completed_task.status_id
-               WHERE completed_task.project_id = p.project_id
-                 AND completed_task.is_archived = FALSE
-                 AND completed_status.status_name = "Completed") AS completed_tasks,
-              (SELECT COUNT(*) FROM task AS project_task
-               WHERE project_task.project_id = p.project_id
-                 AND project_task.is_archived = FALSE) AS total_tasks,
-              (SELECT COUNT(*) FROM task AS late_task
-               JOIN status AS late_status ON late_status.status_id = late_task.status_id
-               WHERE late_task.project_id = p.project_id
-                 AND late_task.is_archived = FALSE
-                 AND late_status.status_name NOT IN ("Completed", "Archive", "Suspended")
-                 AND late_task.due_date < CURDATE()) AS behind_tasks
-       FROM project AS p
-       JOIN status AS ps ON ps.status_id = p.status_id
-       JOIN user_account AS u ON u.user_id = p.project_owner_id
-       WHERE p.is_archived = FALSE
-       ORDER BY p.due_date IS NULL, p.due_date, p.project_name'
-    );
-
-    if ($projectResult) {
-      $projectRows = $projectResult->fetch_all(MYSQLI_ASSOC);
-      $projectResult->free();
-    } else {
-      $projectLoadError = true;
-    }
-
-    $milestoneResult = $mysqli->query(
-      'SELECT t.due_date, t.completion_date, s.status_name
-       FROM task AS t
-       JOIN status AS s ON s.status_id = t.status_id
-       WHERE t.is_archived = FALSE'
-    );
-
-    if ($milestoneResult) {
-      $milestoneRows = $milestoneResult->fetch_all(MYSQLI_ASSOC);
-      $milestoneResult->free();
-    } else {
-      $projectLoadError = true;
-    }
-
-    $mysqli->close();
+if ($mysqli) {
+  $projectResult = $mysqli->query(
+    'SELECT p.project_id, p.project_owner_id, p.project_name, p.due_date, p.completion_date,
+            ps.status_name, u.first_name AS owner_first_name,
+            u.last_name AS owner_last_name,
+            (SELECT COUNT(*) FROM task AS completed_task
+             JOIN status AS completed_status ON completed_status.status_id = completed_task.status_id
+             WHERE completed_task.project_id = p.project_id AND completed_task.is_archived = FALSE
+               AND completed_status.status_name = "Completed") AS completed_tasks,
+            (SELECT COUNT(*) FROM task AS project_task
+             WHERE project_task.project_id = p.project_id AND project_task.is_archived = FALSE) AS total_tasks,
+            (SELECT COUNT(*) FROM task AS late_task
+             JOIN status AS late_status ON late_status.status_id = late_task.status_id
+             WHERE late_task.project_id = p.project_id AND late_task.is_archived = FALSE
+               AND late_status.status_name NOT IN ("Completed", "Archive", "Suspended")
+               AND late_task.due_date < CURDATE()) AS behind_tasks
+     FROM project AS p
+     JOIN status AS ps ON ps.status_id = p.status_id
+     JOIN user_account AS u ON u.user_id = p.project_owner_id
+     WHERE p.is_archived = FALSE
+     ORDER BY p.due_date IS NULL, p.due_date, p.project_name'
+  );
+  if ($projectResult) {
+    $projectRows = $projectResult->fetch_all(MYSQLI_ASSOC);
+    $projectResult->free();
   } else {
     $projectLoadError = true;
   }
+
+  $milestoneResult = $mysqli->query(
+    'SELECT t.due_date, t.completion_date, s.status_name
+     FROM task AS t JOIN status AS s ON s.status_id = t.status_id
+     WHERE t.is_archived = FALSE'
+  );
+  if ($milestoneResult) {
+    $milestoneRows = $milestoneResult->fetch_all(MYSQLI_ASSOC);
+    $milestoneResult->free();
+  } else {
+    $projectLoadError = true;
+  }
+  $mysqli->close();
+} else {
+  $projectLoadError = true;
 }
 
 foreach ($projectRows as $project) {
@@ -214,9 +202,9 @@ include 'header.php';
   </div>
 </main>
 
-<script src="ex_database/data.js?v=<?= filemtime(__DIR__ . '/ex_database/data.js') ?>"></script>
+<script src="scripts/common.js?v=<?= filemtime(__DIR__ . '/scripts/common.js') ?>"></script>
 <script src="api/data.php"></script>
-<script src="scripts/server.js?v=<?= filemtime(__DIR__ . '/scripts/server.js') ?>" data-database="<?= $useExampleData ? '0' : '1' ?>"></script>
+<script src="scripts/server.js?v=<?= filemtime(__DIR__ . '/scripts/server.js') ?>"></script>
 <script src="scripts/pager.js?v=<?= filemtime(__DIR__ . '/scripts/pager.js') ?>"></script>
 <script src="scripts/director.js?v=<?= filemtime(__DIR__ . '/scripts/director.js') ?>"></script>
 <script src="scripts/radar.js?v=<?= filemtime(__DIR__ . '/scripts/radar.js') ?>"></script>

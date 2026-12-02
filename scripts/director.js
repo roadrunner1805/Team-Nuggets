@@ -1,3 +1,5 @@
+// Director UI: project filtering, project editing, and the director project board.
+
 // ----- "+ New project" button -----
 
 function toggleNewProject() {
@@ -353,7 +355,7 @@ function showOverdue() {
 }
 
 
-// ----- Example data on the page (from ex_database/data.js) -----
+// ----- SQL database data loaded on the page -----
 
 function fillManagers() {
   var select = document.getElementById('npManager');

@@ -97,3 +97,19 @@ Added the AI Blocker Radar (from the change order form) to the Manager and Direc
     - View supporting task and comment: the task, who has it, its status, due date and the comment behind it.
   - Accept marks the action as accepted. Edit lets you change it first, then Save and accept. Nothing is saved.
   - There is no backend or example data for it. The analysis will come from Ollama running locally (see the TODO in scripts/radar.js).
+
+- Dec 1, 2026
+Updated the application to use the SQL database as the source of application data:
+  - Page data and saves come from MySQL through `api/data.php`, `api/save.php`, and the SQL queries in the PHP pages.
+  - JavaScript example records in `ex_database/data.js` are no longer used to populate boards, lists, projects, tasks, or reports.
+  - The `useExampleData` database/example-data switch is disabled. The example-data helper file no longer activates fixture data.
+  - The Quick Test role buttons remain available on the login page for development access. They read only the role and account names needed to start a session from `ex_database/data.js`; they do not load application data or replace database-backed pages.
+  - Normal sign-in, forgot-password requests, reports, boards, and saves use the SQL database.
+  - `connection.inc` now tries the standard MySQL port `3306` first, then XAMPP/MAMP-style port `8889`.
+  - Fixed an unmatched closing brace in `ManagerMenu.php` that caused an HTTP 500 error on the Manager page.
+
+- Dec 1, 2026 - Demo data
+  - `02_seed_database.sql` contains repeatable development data for users, projects, tasks, assignments, pending approvals, issues, and archived records.
+  - Run `00_full_database.sql`, then `02_seed_database.sql`. When upgrading an older schema, run `01_add_board_columns.sql` first.
+  - Every seeded account uses the temporary password `password` for development sign-in testing.
+  - The seed clears application data while preserving role, status, and timezone lookup rows.

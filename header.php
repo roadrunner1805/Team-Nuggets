@@ -1,4 +1,6 @@
 <?php
+// Shared page header: renders document metadata, theme support, navigation, and the signed-in role.
+
 $pageTitle = $pageTitle ?? 'PM Board';
 $showNav = $showNav ?? true;
 ?>

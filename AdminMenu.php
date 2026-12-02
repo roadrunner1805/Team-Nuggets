@@ -1,4 +1,6 @@
 <?php
+// Admin page: manage accounts, password-reset requests, and archived tasks using SQL database records.
+
 $requiredRole = 'admin';
 include 'auth.php';
 
@@ -18,74 +20,60 @@ $reportsTo = [];
 $userLoadError = false;
 $archiveLoadError = false;
 
-// ex_database/data.js decides whether this page uses the example data or the real database
-include 'ex_database/example_data.php';
+// SQL database data.
+include 'connection.inc';
 
-if ($useExampleData) {
-  $userRows = exampleAccounts();
-  $forgotUsers = exampleForgotRequests();
-  $archivedTasks = exampleArchivedTasks();
-} else {
-  include 'connection.inc';
-
-  if ($mysqli) {
-    $userResult = $mysqli->query(
-      'SELECT u.user_id, u.first_name, u.last_name, u.email, u.account_status, u.role_id, r.role_name,
-              CONCAT(m.first_name, \' \', m.last_name) AS manager_name
-       FROM user_account AS u
-       JOIN role AS r ON r.role_id = u.role_id
-       LEFT JOIN user_account AS m ON m.user_id = u.manager_id
-       ORDER BY u.created_at DESC, u.user_id DESC'
-    );
-
-    if ($userResult) {
-      $userRows = $userResult->fetch_all(MYSQLI_ASSOC);
-      $userResult->free();
-    } else {
-      $userLoadError = true;
-    }
-
-    $forgotResult = $mysqli->query(
-      'SELECT first_name, last_name, email, updated_at
-       FROM user_account
-       WHERE forgot = TRUE
-       ORDER BY last_name, first_name'
-    );
-
-    if ($forgotResult) {
-      $forgotUsers = $forgotResult->fetch_all(MYSQLI_ASSOC);
-      $forgotResult->free();
-    }
-
-    $archivedTask = $mysqli->query(
-      'SELECT t.task_id, t.task_name, ar.archived_date,
-              u.first_name AS archived_by_first_name,
-              u.last_name AS archived_by_last_name,
-              r.role_name AS archived_by_role
-       FROM archive_record AS ar
-       inner JOIN task AS t ON t.task_id = ar.task_id
-       inner JOIN user_account AS u ON u.user_id = ar.archived_by
-       inner JOIN role AS r ON r.role_id = u.role_id
-       WHERE ar.restored_date IS NULL AND t.is_archived = TRUE
-       ORDER BY ar.archived_date DESC'
-    );
-
-    if ($archivedTask) {
-      $archivedTasks = $archivedTask->fetch_all(MYSQLI_ASSOC);
-      $archivedTask->free();
-    } else {
-      $archiveLoadError = true;
-    }
-
-    $mysqli->close();
+if ($mysqli) {
+  $userResult = $mysqli->query(
+    'SELECT u.user_id, u.first_name, u.last_name, u.email, u.account_status, u.role_id, r.role_name,
+            CONCAT(m.first_name, " ", m.last_name) AS manager_name
+     FROM user_account AS u
+     JOIN role AS r ON r.role_id = u.role_id
+     LEFT JOIN user_account AS m ON m.user_id = u.manager_id
+     ORDER BY u.created_at DESC, u.user_id DESC'
+  );
+  if ($userResult) {
+    $userRows = $userResult->fetch_all(MYSQLI_ASSOC);
+    $userResult->free();
   } else {
     $userLoadError = true;
   }
+
+  $forgotResult = $mysqli->query(
+    'SELECT first_name, last_name, email, updated_at
+     FROM user_account WHERE forgot = TRUE
+     ORDER BY last_name, first_name'
+  );
+  if ($forgotResult) {
+    $forgotUsers = $forgotResult->fetch_all(MYSQLI_ASSOC);
+    $forgotResult->free();
+  }
+
+  $archivedResult = $mysqli->query(
+    'SELECT t.task_id, t.task_name, ar.archived_date,
+            u.first_name AS archived_by_first_name,
+            u.last_name AS archived_by_last_name,
+            r.role_name AS archived_by_role
+     FROM archive_record AS ar
+     JOIN task AS t ON t.task_id = ar.task_id
+     JOIN user_account AS u ON u.user_id = ar.archived_by
+     JOIN role AS r ON r.role_id = u.role_id
+     WHERE ar.restored_date IS NULL AND t.is_archived = TRUE
+     ORDER BY ar.archived_date DESC'
+  );
+  if ($archivedResult) {
+    $archivedTasks = $archivedResult->fetch_all(MYSQLI_ASSOC);
+    $archivedResult->free();
+  } else {
+    $archiveLoadError = true;
+  }
+  $mysqli->close();
+} else {
+  $userLoadError = true;
 }
 
 foreach ($userRows as $user) {
   $users[] = $user;
-  // Active managers and directors can have people report to them (the built-in Admin is always listed too)
   if (in_array((int)$user['role_id'], [2, 3], true) && $user['account_status'] === 'Active') {
     $reportsTo[] = $user;
   }
@@ -240,7 +228,7 @@ include 'header.php';
 </main>
 
 <script src="scripts/pager.js?v=<?= filemtime(__DIR__ . '/scripts/pager.js') ?>"></script>
-<script src="scripts/server.js?v=<?= filemtime(__DIR__ . '/scripts/server.js') ?>" data-database="<?= $useExampleData ? '0' : '1' ?>"></script>
+<script src="scripts/server.js?v=<?= filemtime(__DIR__ . '/scripts/server.js') ?>"></script>
 <script src="scripts/admin.js?v=<?= filemtime(__DIR__ . '/scripts/admin.js') ?>"></script>
 
 <?php include 'footer.php'; ?>

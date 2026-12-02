@@ -1,4 +1,6 @@
 <?php
+// Resolution report: calculates issue resolution time and lists resolved and open SQL database issues.
+
 $requiredRole = 'manager';
 include 'auth.php';
 
@@ -6,35 +8,27 @@ $resolvedIssues = [];
 $openIssues = [];
 $resolutionLoadError = false;
 $averageResolutionDays = 0;
-// ex_database/data.js decides whether this page uses the example data or the real database
-include 'ex_database/example_data.php';
+// SQL database data.
+include 'connection.inc';
 $issueRows = [];
 
-if ($useExampleData) {
-  $issueRows = exampleIssues();
-} else {
-  include 'connection.inc';
-
-  if ($mysqli) {
-    $issueResult = $mysqli->query(
-      'SELECT i.issue_name, i.issue_type, i.start_time, i.completion_time,
-              i.issue_status, t.task_name
-       FROM issue AS i
-       LEFT JOIN task AS t ON t.task_id = i.task_id
-       ORDER BY i.start_time DESC'
-    );
-
-    if ($issueResult) {
-      $issueRows = $issueResult->fetch_all(MYSQLI_ASSOC);
-      $issueResult->free();
-    } else {
-      $resolutionLoadError = true;
-    }
-
-    $mysqli->close();
+if ($mysqli) {
+  $issueResult = $mysqli->query(
+    'SELECT i.issue_name, i.issue_type, i.start_time, i.completion_time,
+            i.issue_status, t.task_name
+     FROM issue AS i
+     LEFT JOIN task AS t ON t.task_id = i.task_id
+     ORDER BY i.start_time DESC'
+  );
+  if ($issueResult) {
+    $issueRows = $issueResult->fetch_all(MYSQLI_ASSOC);
+    $issueResult->free();
   } else {
     $resolutionLoadError = true;
   }
+  $mysqli->close();
+} else {
+  $resolutionLoadError = true;
 }
 
 $totalResolutionSeconds = 0;

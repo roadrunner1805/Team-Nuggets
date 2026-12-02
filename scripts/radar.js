@@ -1,3 +1,5 @@
+// AI Blocker Radar UI: currently provides placeholder project analysis and acceptance controls.
+
 // AI Blocker Radar: "What's holding this project back, and what should we do next?"
 
 function fillRadarProjects() {

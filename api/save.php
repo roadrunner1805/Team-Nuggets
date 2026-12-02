@@ -1,5 +1,5 @@
 <?php
-// Saves changes from the page buttons to the database.
+// Write API: validates JSON actions and role permissions, then persists changes in the SQL database.
 // The page scripts call it through saveToServer() in scripts/server.js:
 //   POST api/save.php  {"action": "...", ...}  ->  {"ok": true, ...} or {"ok": false, "error": "..."}
 // Every action checks the signed-in role first, and all values go in through prepare() + bind_param().
@@ -29,9 +29,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST'
 }
 if (empty($_SESSION['authorized'])) {
     fail('Your session ended. Sign in again.', 401);
-}
-if ($useExampleData) {
-    fail('The example data is on, so nothing is saved.');
 }
 
 $in = json_decode(file_get_contents('php://input'), true);
@@ -237,10 +234,29 @@ try {
             }
             $zone = run($db, 'SELECT MIN(country_timezone_id) AS id FROM country_timezone')[0]['id'];
             $hash = password_hash($password, PASSWORD_DEFAULT);
-            run($db,
-                'INSERT INTO user_account (role_id, manager_id, created_by, country_timezone_id, first_name, last_name, email, password_hash)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-                'iiiissss', $roleId, $managerId, $me, $zone, $first, $last, $email, $hash);
+
+            $hasUsername = (bool)run($db, "SHOW COLUMNS FROM user_account LIKE 'username'");
+
+            if ($hasUsername) {
+                $baseUsername = strtolower(preg_replace('/[^a-z0-9]/i', '', $first . $last));
+                $baseUsername = substr($baseUsername ?: 'user', 0, 45);
+                $username = $baseUsername;
+                $suffix = 2;
+                while (run($db, 'SELECT user_id FROM user_account WHERE username = ?', 's', $username)) {
+                    $username = substr($baseUsername, 0, 42) . $suffix;
+                    $suffix++;
+                }
+
+                run($db,
+                    'INSERT INTO user_account (role_id, manager_id, created_by, country_timezone_id, first_name, last_name, email, username, password_hash)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    'iiiisssss', $roleId, $managerId, $me, $zone, $first, $last, $email, $username, $hash);
+            } else {
+                run($db,
+                    'INSERT INTO user_account (role_id, manager_id, created_by, country_timezone_id, first_name, last_name, email, password_hash)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                    'iiiissss', $roleId, $managerId, $me, $zone, $first, $last, $email, $hash);
+            }
             $result['user_id'] = $db->insert_id;
             break;
 

@@ -1,3 +1,5 @@
+// Shared theme controller: toggles and restores the application's light/dark display mode.
+
 // ----- Dark mode -----
 // Loaded in the <head> of every page so the saved theme is applied before the page draws.
 

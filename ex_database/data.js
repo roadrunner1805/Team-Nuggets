@@ -1,8 +1,9 @@
+// Development fixtures: Quick Test account names and roles may be read here, but application records come from SQL.
 // ----- Example database -----
 // true  = every page uses the example data in this file (no MySQL needed).
 // false = no example data at all. Pages use the real database, whose login is kept on the server in
 //         ../nuggets_data/connection.inc (outside the GitHub folder). Without that file, pages show no data.
-var useExampleData = true;
+var useExampleData = false;
 
 // This is the only place with example data. 00_full_database.sql only has the tables and lookup values
 // (roles, statuses, time zones), so with false the pages show whatever real records the database has.
@@ -412,7 +413,8 @@ var exampleData = {
       "status": "Archive",
       "name": "Collect pilot feedback",
       "description": "Summarize pilot feedback for later reference.",
-      "due_date": "2026-03-20",
+      "start_date": "2026-03-20",
+      "due_date": "2026-03-18",
       "completion_date": "2026-03-18",
       "archived": true,
       "assigned_to": [

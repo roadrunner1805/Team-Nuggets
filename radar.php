@@ -1,4 +1,6 @@
-<?php // AI Blocker Radar panel, shared by ManagerMenu.php and DirectorMenu.php. scripts/radar.js fills it. ?>
+<?php
+// AI Blocker Radar panel: provides project selection and placeholder analysis markup shared by managers and directors.
+// AI Blocker Radar panel, shared by ManagerMenu.php and DirectorMenu.php. scripts/radar.js fills it. ?>
   <div class="panel">
     <div class="panel-head">
       <h2>AI Blocker Radar</h2>

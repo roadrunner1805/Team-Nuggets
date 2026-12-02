@@ -1,18 +1,12 @@
-// Saving changes to the database (api/save.php).
-// The page includes this file with data-database="1" when ex_database/data.js has useExampleData = false.
-// With the example data on, nothing is sent and every save "works" right away, like before.
+// Database client: posts role-authorized changes to api/save.php and escapes database text for HTML.
 
-var savesToDatabase = document.currentScript.dataset.database === '1';
+// Saving changes to the SQL database (api/save.php).
 
 // Sends one change, for example saveToServer('move_task', { task_id: 4, status: 'WIP' }).
 // Resolves with the server's answer ({ ok: true, ... }), or with null after showing why it wasn't saved,
 // so callers only change the page when the save worked:
 //   saveToServer(...).then(function (result) { if (result === null) { return; } ... });
 function saveToServer(action, data) {
-  if (!savesToDatabase) {
-    return Promise.resolve({ ok: true });
-  }
-
   var body = Object.assign({ action: action }, data || {});
 
   return fetch('api/save.php', {

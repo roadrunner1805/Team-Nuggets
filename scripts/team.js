@@ -1,4 +1,6 @@
-// The manager's "My team" page. The team and their tasks come from ex_database/data.js, which loads first.
+// Manager team UI: renders team members and summarizes their open, overdue, completed, and logged work.
+
+// The manager's "My team" page. The team and tasks come from api/data.php.
 
 function isClosed(task) {
   return task.status === 'Completed' || task.status === 'Archive' || task.status === 'Suspended';

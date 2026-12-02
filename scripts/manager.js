@@ -1,3 +1,5 @@
+// Manager UI: task creation, editing, approval queue actions, project lists, and task drag-and-drop.
+
 var shownProject = -1;
 
 // ----- Small helper functions -----

@@ -1,3 +1,5 @@
+// User UI: renders the signed-in user's task board and handles status updates and submitted time requests.
+
 // ----- Which moves need approval -----
 
 function isFreeMove(fromStatus, toStatus) {
@@ -93,7 +95,7 @@ function submitUpdate(button) {
 }
 
 
-// ----- Putting my tasks on the board (from ex_database/data.js) -----
+// ----- Putting my tasks on the board (from api/data.php) -----
 
 function formatDate(date) {
   var monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

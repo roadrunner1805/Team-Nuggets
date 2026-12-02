@@ -1,4 +1,6 @@
 <?php
+// Logout handler: destroys the signed-in session and returns the browser to the login page.
+
 session_start();
 $_SESSION = [];
 if (ini_get('session.use_cookies')) {
