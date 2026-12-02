@@ -113,3 +113,8 @@ Updated the application to use the SQL database as the source of application dat
   - Run `00_full_database.sql`, then `02_seed_database.sql`. When upgrading an older schema, run `01_add_board_columns.sql` first.
   - Every seeded account uses the temporary password `password` for development sign-in testing.
   - The seed clears application data while preserving role, status, and timezone lookup rows.
+
+- Dec 1, 2026 - Admin login
+  - `03_add_admin_login.sql` adds a System Admin account: `admin@nuggets.test` / `nuggetsadmin`. It signs in to `AdminMenu.php`.
+  - The password is written in plain text in the file. `handler.php` accepts a plain-text stored password and replaces it with a hash on the first successful sign-in.
+  - Run it after `00_full_database.sql` (and after `02_seed_database.sql`, since the seed clears users). It is safe to run again; it resets the account's password and role.

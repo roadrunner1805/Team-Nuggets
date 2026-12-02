@@ -27,10 +27,29 @@ if ($stmt = $mysqli->prepare("SELECT u.password_hash, u.role_id, u.first_name, u
     $found = $stmt->fetch() === true;
     $stmt->close();
 }
+
+// Passwords are normally stored hashed. A development account added straight in SQL
+// (such as 03_add_admin_login.sql) may hold a plain-text password instead: accept it only when the
+// stored value isn't a hash, then save a hash in its place so it isn't left readable.
+$passwordOk = false;
+if ($found) {
+    $isHash = !empty(password_get_info($stored_password)['algo']);
+    if ($isHash) {
+        $passwordOk = password_verify($pswd, $stored_password);
+    } elseif ($pswd !== '' && hash_equals($stored_password, $pswd)) {
+        $passwordOk = true;
+        if ($update = $mysqli->prepare("UPDATE user_account SET password_hash = ? WHERE email = ?")) {
+            $newHash = password_hash($pswd, PASSWORD_DEFAULT);
+            $update->bind_param('ss', $newHash, $name);
+            $update->execute();
+            $update->close();
+        }
+    }
+}
 $mysqli->close();
 
 if ($found) {
-    if (password_verify($pswd, $stored_password)) {
+    if ($passwordOk) {
         switch($roleId) {
             case 1: // User
                 header('Location: UserMenu.php');
