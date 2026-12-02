@@ -149,6 +149,9 @@ td select { width: auto; }
 }
 .login button { width: 100%; margin-top: 15px; }
 
+/* Show password checkbox */
+.show-password input { width: auto; }
+
 /* Footer */
 footer {
   margin-top: auto;
