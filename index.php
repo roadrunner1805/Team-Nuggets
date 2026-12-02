@@ -21,7 +21,12 @@ include 'header.php';
     <input type="email" name="un" value="">
 
     <label>Password</label>
-    <input type="password" name="pw" value="">
+    <input type="password" name="pw" id="pw" value="">
+
+    <label class="show-pw">
+      <input type="checkbox" onclick="document.getElementById('pw').type = this.checked ? 'text' : 'password'">
+      Show password
+    </label>
 
     <button type="submit">Log in</button>
   </form>
