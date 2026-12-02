@@ -28,20 +28,4 @@ include 'header.php';
   <a href="forgot.php"><button type="button" class="gray">Forgot password?</button></a>
 </div>
 
-<!-- Easy access for development. -->
-<div class="panel login">
-  <h2>Quick Test logins</h2>
-  <?php foreach ([
-    'System Admin' => 4,
-    'Director' => 3,
-    'Manager' => 2,
-    'User' => 1,
-  ] as $label => $roleId): ?>
-    <form action="quick_login.php" method="post">
-      <input type="hidden" name="role_id" value="<?= (int)$roleId ?>">
-      <button type="submit" class="gray"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></button>
-    </form>
-  <?php endforeach; ?>
-</div>
-
 <?php include 'footer.php'; ?>
